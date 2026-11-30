@@ -286,7 +286,7 @@
   });
 
   // ---------- chi vende nel Paese ----------
-  const PREP = { US: 'Negli Stati Uniti', GB: 'Nel Regno Unito', NL: 'Nei Paesi Bassi', CZ: 'Nella Repubblica Ceca' };
+  const PREP = { US: 'Negli Stati Uniti', GB: 'Nel Regno Unito', NL: 'Nei Paesi Bassi', CZ: 'Nella Repubblica Ceca', AE: 'Negli Emirati Arabi Uniti', PH: 'Nelle Filippine', SG: 'A Singapore', MT: 'A Malta', CY: 'A Cipro', TW: 'A Taiwan', HK: 'A Hong Kong' };
   const inPaese = (c) => PREP[c] || 'In ' + LX.maNome(c, true).replace(/^(il |lo |la |i |gli |le |l')/, '');
   const famNome = (t) => { const s = String(t).split(' (')[0]; return s.charAt(0).toLowerCase() + s.slice(1); };
   const concIta = () => { const rows = LX.maConcAll(); return rows ? rows.filter((r) => r.italia === 'sì').sort((a, b) => a.ordine_famiglia - b.ordine_famiglia) : null; };

@@ -4,15 +4,15 @@ LX.maPaese = LX.maPaese || 'US';
 LX.maFam = LX.maFam || '0';
 LX.maOrdine = LX.maOrdine || 50000;
 (function () {
-  const ART = { AT: "l'Austria", BE: 'il Belgio', BG: 'la Bulgaria', CZ: 'la Repubblica Ceca', DE: 'la Germania', DK: 'la Danimarca', ES: 'la Spagna', FR: 'la Francia', GR: 'la Grecia', HR: 'la Croazia', HU: "l'Ungheria", IE: "l'Irlanda", NL: 'i Paesi Bassi', PL: 'la Polonia', PT: 'il Portogallo', RO: 'la Romania', SE: 'la Svezia', SI: 'la Slovenia', SK: 'la Slovacchia', BR: 'il Brasile', CA: 'il Canada', CH: 'la Svizzera', CN: 'la Cina', GB: 'il Regno Unito', ID: "l'Indonesia", IN: "l'India", JP: 'il Giappone', KR: 'la Corea del Sud', MX: 'il Messico', SA: "l'Arabia Saudita", US: 'gli Stati Uniti' };
-  const PL = { US: 1, NL: 1 };
+  const ART = { AT: "l'Austria", BE: 'il Belgio', BG: 'la Bulgaria', CZ: 'la Repubblica Ceca', DE: 'la Germania', DK: 'la Danimarca', ES: 'la Spagna', FR: 'la Francia', GR: 'la Grecia', HR: 'la Croazia', HU: "l'Ungheria", IE: "l'Irlanda", NL: 'i Paesi Bassi', PL: 'la Polonia', PT: 'il Portogallo', RO: 'la Romania', SE: 'la Svezia', SI: 'la Slovenia', SK: 'la Slovacchia', BR: 'il Brasile', CA: 'il Canada', CH: 'la Svizzera', CN: 'la Cina', GB: 'il Regno Unito', ID: "l'Indonesia", IN: "l'India", JP: 'il Giappone', KR: 'la Corea del Sud', MX: 'il Messico', SA: "l'Arabia Saudita", US: 'gli Stati Uniti', AE: 'gli Emirati Arabi Uniti', QA: 'il Qatar', AU: "l'Australia", SG: 'Singapore', NO: 'la Norvegia', MA: 'il Marocco', MT: 'Malta', IL: 'Israele', XS: 'la Serbia', FI: 'la Finlandia', CL: 'il Cile', LT: 'la Lituania', ZA: 'il Sudafrica', TW: 'Taiwan', HK: 'Hong Kong', MY: 'la Malaysia', PH: 'le Filippine', LU: 'il Lussemburgo', LV: 'la Lettonia', CY: 'Cipro', KW: 'il Kuwait', EE: "l'Estonia", CO: 'la Colombia', NZ: 'la Nuova Zelanda', OM: "l'Oman" };
+  const PL = { US: 1, NL: 1, AE: 1, PH: 1 };
   LX.maNome = (c, mid) => { const t = ART[c] || c; return mid ? t : t.charAt(0).toUpperCase() + t.slice(1); };
   LX.maVerbo = (c, sg, pl) => (PL[c] ? pl : sg);
   LX.maArt = (t) => LX.il(t).slice(0, -String(t).length);
   // arrotondamento commerciale a un decimale (7,35 -> 7,4), anche dove il valore binario sta appena sotto
   LX.r1 = (x) => Math.round(+(x * 10).toPrecision(12)) / 10;
   LX.maPct = (v) => (LX.N(v) === null ? '-' : LX.f.dec(LX.N(v)).replace(',0', ''));
-  const UE = new Set(['AT', 'BE', 'BG', 'CZ', 'DE', 'DK', 'ES', 'FR', 'GR', 'HR', 'HU', 'IE', 'NL', 'PL', 'PT', 'RO', 'SE', 'SI', 'SK']);
+  const UE = new Set(['AT', 'BE', 'BG', 'CZ', 'DE', 'DK', 'ES', 'FR', 'GR', 'HR', 'HU', 'IE', 'NL', 'PL', 'PT', 'RO', 'SE', 'SI', 'SK', 'MT', 'FI', 'LT', 'LU', 'LV', 'CY', 'EE']);
   LX.maFilOk = (v) => { const t = String(v || ''); return t === LX.maFil || t === '*' || t.split(',').map((x) => x.trim()).includes(LX.maFil); };
   LX.maPaeseOk = (v) => v === LX.maPaese || (v === 'UE' && UE.has(LX.maPaese));
   // righe della coppia; con "proprie" le righe della filiera prendono il posto di quelle valide per tutte (filiera "*")

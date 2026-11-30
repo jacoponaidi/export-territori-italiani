@@ -13,6 +13,16 @@ dash.draw('tab-paese-12dr', (tb) => {
   if (s.status !== 'ok') { tb.replaceChildren(); return; }
   const f = LX.fmt;
   const rows = s.data.filter((r) => r.paese_cod === LX.paese).sort((a, b) => a.dr - b.dr);
+  document.querySelectorAll('#paese-12dr').forEach((sec) => {
+    let nota = sec.querySelector('p.lx-vuoto');
+    if (!nota) { nota = document.createElement('p'); nota.className = 'lx-note lx-vuoto'; sec.appendChild(nota); }
+    const h = sec.querySelector('h2');
+    const chi = h && /territori/.test(h.textContent) ? 'dei territori' : 'delle DR';
+    nota.textContent = '(dati ' + chi + " per questo Paese dall'aggiornamento di dicembre)";
+    nota.hidden = rows.length > 0;
+    sec.querySelectorAll('.lx-wrap').forEach((w) => { w.hidden = !rows.length; });
+  });
+  if (!rows.length) { tb.replaceChildren(); return; }
   LX.rows(tb, rows, [
     { text: (r) => LX.drNome(r.dr) },
     { n: 1, text: (r) => f(r.export_medio_mln, 'm') },
@@ -139,7 +149,7 @@ dash.draw('fil-mercato-sintesi', (el) => {
   const im = S(rows, 'import_mln'), itm = S(rows, 'import_da_italia_mln');
   const tot = S(fr, 'mancante_tutti_paesi_mln');
   const p = (k) => (tot > 0 ? Math.round(S(fr, k) / tot * 100) + '%' : '-');
-  el.textContent = `Nei 31 Paesi con dati, l'import di ${rows[0].filiera} da tutto il mondo vale ${f.int(im)} milioni l'anno (media 2023-25). Dal 2023 al 2025 è cambiato del ${f.pctd((i25 / i23 - 1) * 100)}. L'Italia ne copre ${LX.il(f.dec(itm / im * 100) + '%')} (media 2023-25): ${f.dec(it23 / i23 * 100)}% nel 2023, ${f.dec(it25 / i25 * 100)}% nel 2025. Export mancante dei 12 territori nella filiera: ${f.int(tot)} milioni l'anno (media 2023-25). Di questo, ${p('mancante_crescita_mln')} è in mercati in crescita, ${p('mancante_stabile_mln')} in mercati stabili, ${p('mancante_calo_mln')} in mercati in calo e ${p('mancante_senza_dato_mln')} in Paesi senza dato.`;
+  el.textContent = `Nei 56 Paesi con dati, l'import di ${rows[0].filiera} da tutto il mondo vale ${f.int(im)} milioni l'anno (media 2023-25). Dal 2023 al 2025 è cambiato del ${f.pctd((i25 / i23 - 1) * 100)}. L'Italia ne copre ${LX.il(f.dec(itm / im * 100) + '%')} (media 2023-25): ${f.dec(it23 / i23 * 100)}% nel 2023, ${f.dec(it25 / i25 * 100)}% nel 2025. Export mancante dei 12 territori nella filiera: ${f.int(tot)} milioni l'anno (media 2023-25). Di questo, ${p('mancante_crescita_mln')} è in mercati in crescita, ${p('mancante_stabile_mln')} in mercati stabili, ${p('mancante_calo_mln')} in mercati in calo e ${p('mancante_senza_dato_mln')} in Paesi senza dato.`;
 });
 
 dash.draw('tab-fil-mercato', (tb) => {

@@ -294,7 +294,7 @@ body { padding: 24px 28px 48px; max-width: 1280px; margin: 0 auto; font-size: va
         </div>
         <div class="lx-lista" id="lista-aprire">
           <h3>3. Aprire</h3>
-          <p class="lx-note">Paesi fuori dai primi 10, dove il territorio vende meno del resto d'Italia. L'export mancante supera la soglia. Emirati Arabi Uniti: nessun dato ONU dopo il 2023, la domanda è la crescita 2023-25 dell'export del resto d'Italia verso gli Emirati Arabi Uniti nelle stesse filiere.</p>
+          <p class="lx-note">Paesi fuori dai primi 10, dove il territorio vende meno del resto d'Italia. L'export mancante supera la soglia. Emirati Arabi Uniti, fino all'aggiornamento di dicembre: nessun dato ONU dopo il 2023, la domanda è la crescita 2023-25 dell'export del resto d'Italia verso gli Emirati Arabi Uniti nelle stesse filiere.</p>
           <div class="lx-wrap">
             <table>
               <thead><tr>
@@ -489,7 +489,7 @@ body { padding: 24px 28px 48px; max-width: 1280px; margin: 0 auto; font-size: va
     <div class="lx-controls">
       <label>Paese <select class="dash-select" data-draw="sel-paese" aria-label="Paese"></select></label>
     </div>
-    <p class="lx-note">La scheda copre 31 Paesi con dati sull'import. Per i 12 Paesi fuori UE la fonte è ONU Comtrade, banca dati delle Nazioni Unite, in dollari convertiti in euro con il cambio medio BCE. Per i 19 Paesi UE la fonte è Eurostat Comext, banca dati europea del commercio estero. Stessi numeri delle schede Filiere e Mercato e accesso.</p>
+    <p class="lx-note">La scheda copre 56 Paesi con dati sull'import. Per i 30 Paesi fuori UE la fonte è ONU Comtrade, banca dati delle Nazioni Unite, in dollari convertiti in euro con il cambio medio BCE; per il Qatar il 2025 viene dalla fonte nazionale (National Planning Council). Per i 26 Paesi UE la fonte è Eurostat Comext, banca dati europea del commercio estero. Stessi numeri delle schede Filiere e Mercato e accesso.</p>
     <div id="paese-contesto" data-draw="contesto" data-source="contesto_paesi"></div>
     <section class="lx-card" id="paese-domanda">
       <h2>Quanto importa il Paese, filiera per filiera</h2>
@@ -559,9 +559,9 @@ body { padding: 24px 28px 48px; max-width: 1280px; margin: 0 auto; font-size: va
     <section class="lx-card" id="filiera-mercato">
       <h2>Il mercato della filiera: chi importa, se cresce, quanto pesa l'Italia</h2>
       <div class="lx-anni-frase" data-draw="fil-frase"></div>
-      <p class="lx-note">Si parte dal mercato e poi si scende ai territori. Per ogni Paese: quanto importa ogni anno da tutto il mondo nella filiera (media 2023-25) e come è cambiato l'import dal 2023 al 2025. Poi quanto vende l'Italia, quanto pesa e come è cambiata la sua quota. Infine l'export mancante sommato sui 12 territori e i territori con almeno 5 milioni di spazio. Solo i 31 Paesi con dati ONU o Eurostat: non è il mercato mondiale. Mancano, tra gli altri, Emirati Arabi Uniti, Hong Kong, Turchia, Israele e Australia. Le filiere sono costruite dai codici doganali, come nella scheda Mercato e accesso: import e quota Italia coincidono. I codici di ogni filiera sono nella scheda Mercato e accesso, riquadro "Il perimetro della filiera".</p>
+      <p class="lx-note">Si parte dal mercato e poi si scende ai territori. Per ogni Paese: quanto importa ogni anno da tutto il mondo nella filiera (media 2023-25) e come è cambiato l'import dal 2023 al 2025. Poi quanto vende l'Italia, quanto pesa e come è cambiata la sua quota. Infine l'export mancante sommato sui 12 territori e i territori con almeno 5 milioni di spazio. Solo i 56 Paesi con dati ONU o Eurostat: non è il mercato mondiale. Manca, tra gli altri, la Turchia. Le filiere sono costruite dai codici doganali, come nella scheda Mercato e accesso: import e quota Italia coincidono. I codici di ogni filiera sono nella scheda Mercato e accesso, riquadro "Il perimetro della filiera".</p>
       <div class="lx-controls lx-ordina" id="filiera-ordina"><span class="lx-note">Ordina per</span><button type="button" class="lx-ord" data-ord="fil" data-k="import_mln" aria-pressed="true">Import, come oggi</button><button type="button" class="lx-ord" data-ord="fil" data-k="import_da_italia_mln" aria-pressed="false">Vendite italiane</button><button type="button" class="lx-ord" data-ord="fil" data-k="mancante_12dr_mln" aria-pressed="false">Spazio dei 12 territori</button><button type="button" class="lx-ord" data-ord="fil" data-k="quota_italia_pct" aria-pressed="false">Quota italiana</button></div>
-      <div class="lx-controls"><label><input type="checkbox" id="chk-fil-tutti"> Mostra tutti i 31 Paesi (di base i primi 15 nell'ordine scelto)</label></div>
+      <div class="lx-controls"><label><input type="checkbox" id="chk-fil-tutti"> Mostra tutti i 56 Paesi (di base i primi 15 nell'ordine scelto)</label></div>
       <div class="lx-wrap">
         <table class="lx-bt">
           <thead><tr>
@@ -578,11 +578,11 @@ body { padding: 24px 28px 48px; max-width: 1280px; margin: 0 auto; font-size: va
         </table>
       </div>
       <p class="lx-note">Quota sopra, pari o sotto la media: confronto con la quota italiana nei Paesi con dati per la filiera (<span data-draw="fil-media">-</span>). Ogni colonna con barre ha la sua scala, scritta sotto il titolo.</p>
-      <p class="lx-note">Fonte dell'import: ONU Comtrade per i 12 Paesi fuori UE (dollari convertiti in euro con il cambio medio BCE), Eurostat Comext per i 19 Paesi UE. Anni 2023-2025, al netto delle reimportazioni. Export dei territori: Istat Coeweb (media 2023-25, estrazione del 18 novembre 2026; oro tolto con Istat SITC voce 97, estrazione del 20 novembre 2026).</p>
+      <p class="lx-note">Fonte dell'import: ONU Comtrade per i 30 Paesi fuori UE (dollari convertiti in euro con il cambio medio BCE), Eurostat Comext per i 26 Paesi UE. Anni 2023-2025, al netto delle reimportazioni. Export dei territori: Istat Coeweb (media 2023-25, estrazione del 18 novembre 2026; oro tolto con Istat SITC voce 97, estrazione del 20 novembre 2026).</p>
     </section>
     <section class="lx-card" id="filiera-dr">
       <h2>La filiera nei 12 territori</h2>
-      <p class="lx-note">Export mancante: quanto il territorio venderebbe in più se, Paese per Paese, mandasse la stessa quota del resto d'Italia, pesato per la quota di PMI del settore. Resto d'Italia: gli altri 11 territori; per tessile, abbigliamento e pelle e calzature, Veneto Ovest e Trentino Alto Adige; Veneto Est e Friuli Venezia Giulia; Emilia Romagna e Marche; Basilicata, Puglia e Molise. Le quattro colonne a destra dividono questo spazio secondo il mercato del Paese tra il 2023 e il 2025. In crescita: import oltre +2%; stabile: tra -2% e +2%; in calo: oltre -2%. Senza dato: Paesi fuori dai 31 con dati ONU o Eurostat, Emirati Arabi Uniti compresi. Uno spazio grande in mercati in calo vale meno di uno spazio più piccolo in mercati che crescono.</p>
+      <p class="lx-note">Export mancante: quanto il territorio venderebbe in più se, Paese per Paese, mandasse la stessa quota del resto d'Italia, pesato per la quota di PMI del settore. Resto d'Italia: gli altri 11 territori; per tessile, abbigliamento e pelle e calzature, Veneto Ovest e Trentino Alto Adige; Veneto Est e Friuli Venezia Giulia; Emilia Romagna e Marche; Basilicata, Puglia e Molise. Le quattro colonne a destra dividono questo spazio secondo il mercato del Paese tra il 2023 e il 2025. In crescita: import oltre +2%; stabile: tra -2% e +2%; in calo: oltre -2%. Senza dato, fino all'aggiornamento di dicembre: Paesi fuori dai 31 con dati ONU o Eurostat, Emirati Arabi Uniti compresi. Uno spazio grande in mercati in calo vale meno di uno spazio più piccolo in mercati che crescono.</p>
       <div class="lx-wrap">
         <table>
           <thead><tr>
@@ -876,7 +876,7 @@ body { padding: 24px 28px 48px; max-width: 1280px; margin: 0 auto; font-size: va
         <li><span class="lx-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-4.5M4 4v3h3M4 13a8 8 0 0 0 14.5 4.5M20 20v-3h-3"/></svg></span><div>Ricalcolo: solo se il dazio medio di una coppia Paese-filiera cambia di almeno 0,5 punti, o se una frase della pagina non è più giusta.</div></li>
       </ul>
       <h3>Medie degli anni</h3>
-      <p>Liste e soglia usano la media 2023-2025. Passeranno alla media 2024-2026 una volta sola, quando Istat ed Eurostat avranno l'anno 2026 completo e ONU Comtrade lo avrà per almeno 10 dei 12 Paesi fuori UE (previsto in estate 2027). Fino ad allora cambia solo il periodo più recente.</p>
+      <p>Liste e soglia usano la media 2023-2025. Passeranno alla media 2024-2026 una volta sola, quando Istat ed Eurostat avranno l'anno 2026 completo e ONU Comtrade lo avrà per almeno 25 dei 30 Paesi fuori UE (previsto in estate 2027). Fino ad allora cambia solo il periodo più recente.</p>
       <p class="lx-note">Questa pagina si aggiorna quando viene ripubblicata: fa fede la data in testa.</p>
     </section>
 
@@ -920,9 +920,10 @@ body { padding: 24px 28px 48px; max-width: 1280px; margin: 0 auto; font-size: va
         Se una riga ha più motivi, la nota ne indica uno, nell'ordine dell'elenco. Non sono elencati, e non entrano nell'export mancante, provviste di bordo, Paesi non specificati o riservati e Gibilterra. Russia e Bielorussia sono fuori dai Paesi analizzati: non hanno righe, export mancante né posizione tra i mercati del territorio. Restano però nel totale dell'export del territorio, che fa da base di quote, perimetro e HHI, come le provviste di bordo e i Paesi non specificati.</li>
       <li>Tabelle con le opportunità: sono elencate le coppie territorio-filiera-Paese con almeno 1 milione di export mancante o almeno 5 milioni di export del territorio. Le altre non compaiono riga per riga, ma sono nei totali delle liste, della matrice e delle filiere.</li>
       <li>Soglia: un Paese entra in lista se l'export mancante vale almeno lo 0,5% del perimetro del territorio.</li>
-      <li>Domanda: import del Paese da tutto il mondo nella filiera, media 2023-2025 e crescita, in euro. Non conta la merce che il Paese reimporta da sé stesso. Fonti: ONU Comtrade per i 12 Paesi fuori UE (dollari in euro con il cambio medio BCE di ogni anno), Eurostat per i 19 Paesi UE. Filiere ricostruite dai codici doganali con la stessa tabella in tutte le schede: i codici sono nella scheda Mercato e accesso. Quota Italia media 2023-2025: import medio dall'Italia diviso import medio. Nelle liste domanda e quota sono medie delle filiere, pesate per l'export mancante.</li>
-      <li>Manca la domanda per i Paesi fuori dai 31 con dati ONU o Eurostat, per esempio Emirati Arabi Uniti, Hong Kong e Turchia.</li>
-      <li>Regole di calcolo. Resto d'Italia: somma degli altri 11 territori; per tessile, abbigliamento e pelle e calzature i territori della moda, come nell'export mancante, anche nella variazione 2023-2025 delle opportunità e nella domanda degli Emirati Arabi Uniti. Le quote del territorio e del resto d'Italia sono sul loro export mondiale della filiera. Media trainata da un territorio: un solo altro territorio fa più di metà dell'export del resto d'Italia in quella filiera e Paese. Filiere concentrate, metallurgia verso i Paesi dell'oro e rischio imprese SACE sono tolti solo dall'export mancante. Restano nel perimetro e nella lista Consolidare. Peso PMI: quota PMI del settore divisa per 0,49; le filiere senza quota PMI (per esempio agricoltura e pesca) hanno peso 1. HHI: calcolato sull'export core PMI 2025 verso tutti i Paesi. Pesca, tabacco e stampa, che la tabella dei codici non comprende, usano tutto il capitolo doganale (03, 24, 49). Arrotondamento commerciale (da 5 in su), una sola volta, sul valore finale. Nei numeri in miliardi la pagina mostra due decimali.</li>
+      <li>Domanda: import del Paese da tutto il mondo nella filiera, media 2023-2025 e crescita, in euro. Non conta la merce che il Paese reimporta da sé stesso. Fonti: ONU Comtrade per i 30 Paesi fuori UE (dollari in euro con il cambio medio BCE di ogni anno), Eurostat per i 26 Paesi UE. Filiere ricostruite dai codici doganali con la stessa tabella in tutte le schede: i codici sono nella scheda Mercato e accesso. Quota Italia media 2023-2025: import medio dall'Italia diviso import medio. Nelle liste domanda e quota sono medie delle filiere, pesate per l'export mancante.</li>
+      <li>Manca la domanda per i Paesi fuori dai 56 con dati ONU o Eurostat, per esempio la Turchia.</li>
+      <li>Paesi aggiunti il 30 novembre 2026: 25, tra cui Emirati Arabi Uniti, Australia, Singapore, Norvegia, Israele e Hong Kong. Per alcuni gli anni sono meno: Emirati Arabi Uniti solo 2023, quindi niente crescita; Taiwan 2023 e 2024 (in ONU Comtrade compare come "Other Asia, nes", codice 490); Qatar 2025 dalla fonte nazionale. Hong Kong, Singapore ed Emirati Arabi Uniti sono centri di scambio: una parte dell'import riparte verso altri Paesi. Dazi: per Qatar, Oman, Kuwait ed Emirati Arabi Uniti si applica la tariffa doganale comune del Golfo, letta da quella dell'Arabia Saudita; per gli altri Paesi le tariffe ufficiali dei Paesi; per Filippine e Marocco il dato non è disponibile e si rimanda alla consultazione ufficiale. Accise e imposte particolari solo per alcuni Paesi. Liste, soglia, spazio per tendenza e copertura dei codici restano sui 31 Paesi fino all'aggiornamento di dicembre.</li>
+      <li>Regole di calcolo. Resto d'Italia: somma degli altri 11 territori; per tessile, abbigliamento e pelle e calzature i territori della moda, come nell'export mancante, anche nella variazione 2023-2025 delle opportunità e nella domanda degli Emirati Arabi Uniti nelle liste (fino all'aggiornamento di dicembre). Le quote del territorio e del resto d'Italia sono sul loro export mondiale della filiera. Media trainata da un territorio: un solo altro territorio fa più di metà dell'export del resto d'Italia in quella filiera e Paese. Filiere concentrate, metallurgia verso i Paesi dell'oro e rischio imprese SACE sono tolti solo dall'export mancante. Restano nel perimetro e nella lista Consolidare. Peso PMI: quota PMI del settore divisa per 0,49; le filiere senza quota PMI (per esempio agricoltura e pesca) hanno peso 1. HHI: calcolato sull'export core PMI 2025 verso tutti i Paesi. Pesca, tabacco e stampa, che la tabella dei codici non comprende, usano tutto il capitolo doganale (03, 24, 49). Arrotondamento commerciale (da 5 in su), una sola volta, sul valore finale. Nei numeri in miliardi la pagina mostra due decimali.</li>
       <li>Export, liste e domanda ricalcolati al 21 novembre 2026; dazi aggiornati al 24 novembre 2026; correzioni del 27 e del 30 novembre 2026 nel registro della scheda Fonti e aggiornamenti. Prossimo aggiornamento dei dati Istat dopo l'uscita dell'11 dicembre 2026.</li>
       <li>Fonti, tutte pubbliche. Export: Istat Coeweb (province, oro con la classificazione SITC). Import dei Paesi e concorrenti: ONU Comtrade ed Eurostat Comext; controllo con BACI del CEPII. Quota PMI: Annuario Istat-ICE 2026. Rischio imprese dei Paesi, usato solo per escludere quelli sopra 70: SACE, Mappa dell'Export 2026. Distretti: Monitor dei distretti Intesa Sanpaolo. Dazi: tariffe doganali ufficiali dei Paesi. Tasse: leggi e autorità fiscali e doganali dei Paesi; IVA dei Paesi UE: Your Europe. Regole: EUR-Lex e fonti ufficiali dei Paesi, indicate riga per riga. Calendario UE-Mercosur: lista delle concessioni del Brasile (Siscomex) e allegato 2-A dell'accordo. Cambi dollaro-euro: BCE. Trasporto: Eurostat (valore e peso dell'export italiano), ONU Comtrade (nolo e assicurazione) e Banca d'Italia (noli). Accordi e contesto dei Paesi: Commissione europea e fonti indicate nei riquadri. Dove una fonte ufficiale non era raggiungibile, la riga indica la fonte secondaria usata.</li>
       <li>Licenze e riuso. Istat: dati con licenza Creative Commons CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/deed.it); i numeri della pagina sono elaborazioni su dati Istat. Eurostat e Commissione europea: riuso citando la fonte (Decisione 2011/833/UE); i numeri sono elaborazioni su dati Eurostat. Banca d'Italia: noli dall'Indagine sui trasporti internazionali di merci; conversione in euro e peso sull'ordine sono elaborazioni della pagina. BCE: cambi medi usati come pubblicati. BACI del CEPII: licenza Etalab 2.0. ONU Comtrade: quote, crescite e indicatori sono elaborazioni sui dati.</li>
@@ -934,14 +935,14 @@ body { padding: 24px 28px 48px; max-width: 1280px; margin: 0 auto; font-size: va
     </ul>
   </details>
 </div>
-<script src="js/d3.v7.min.js?v=10"></script>
-<script src="js/lx-dash.js?v=10"></script>
-<script src="js/lx-base.js?v=10"></script>
-<script src="js/lx-dr.js?v=10"></script>
-<script src="js/lx-altro.js?v=10"></script>
-<script src="js/lx-ma.js?v=10"></script>
-<script src="js/lx-fonti.js?v=10"></script>
-<script src="js/lx-gruppi.js?v=10"></script>
-<script src="js/lx-grafici.js?v=10"></script>
+<script src="js/d3.v7.min.js?v=11"></script>
+<script src="js/lx-dash.js?v=11"></script>
+<script src="js/lx-base.js?v=11"></script>
+<script src="js/lx-dr.js?v=11"></script>
+<script src="js/lx-altro.js?v=11"></script>
+<script src="js/lx-ma.js?v=11"></script>
+<script src="js/lx-fonti.js?v=11"></script>
+<script src="js/lx-gruppi.js?v=11"></script>
+<script src="js/lx-grafici.js?v=11"></script>
 </body>
 </html>
