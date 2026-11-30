@@ -152,7 +152,7 @@ dash.draw('ma-tab-tax', (tb) => {
   const rows = LX.maRows('ma_tasse', true);
   if (!rows) { tb.replaceChildren(); return; }
   rows.sort((a, b) => a.ordine - b.ordine);
-  LX.maTab(tb, rows, [{ text: (r) => r.voce }, { text: (r) => r.aliquota }, { text: (r) => r.base }], (r) => encodeURIComponent(r.chiave));
+  LX.maTab(tb, rows, [{ text: (r) => r.voce }, { text: (r) => r.aliquota }, { text: (r) => r.base }, { text: (r) => r.fonte || '' }], (r) => encodeURIComponent(r.chiave));
 });
 
 dash.draw('ma-cal-titolo', (el) => {
