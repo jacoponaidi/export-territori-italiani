@@ -187,13 +187,33 @@ body { padding: 24px 28px 48px; max-width: 1280px; margin: 0 auto; font-size: va
 /* elenco che si apre con un clic */
 .lx .lx-elenco summary { cursor: pointer; white-space: nowrap; }
 .lx .lx-elenco > div { margin-top: 4px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+/* ponte delle importazioni (proposta del 3/12/2026) */
+.lx .lx-pi { display: flex; flex-direction: column; gap: 6px; max-width: 62em; padding-bottom: var(--cds-gap-sm); border-bottom: 1px solid var(--color-border-line); }
+.lx .lx-pi[hidden] { display: none; }
+.lx .lx-pi-frase b { font-weight: var(--cds-font-weight-medium); }
+.lx .lx-pi-bar { display: flex; gap: 2px; height: 14px; border-radius: 3px; overflow: hidden; margin-top: 2px; }
+.lx .lx-pi-bar div { height: 100%; }
+.lx .lx-pi-leg { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+.lx .lx-pi-leg i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.lx .lx-pi-caso { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.lx details.lx-pi-det summary { font-weight: 400; font-size: var(--cds-font-size-caption); text-decoration: underline; text-underline-offset: 3px; }
+.lx .lx-pi-r { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 8px 0; border-bottom: 1px solid var(--color-border-line); }
+.lx .lx-pi-ic { width: 22px; height: 22px; fill: none; stroke: var(--color-fg); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.lx .lx-pi-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.lx .lx-pi-t b { font-weight: var(--cds-font-weight-medium); }
+.lx .lx-pi-t span { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.4; }
+.lx .lx-pi-n { font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+.lx .lx-pi-r.tot .lx-pi-n, .lx .lx-pi-r.fin .lx-pi-n { font-weight: var(--cds-font-weight-medium); }
+.lx .lx-pi-r.fin { border-bottom: 0; border-top: 2px solid var(--color-fg); }
+.lx .lx-pi-r.serv .lx-pi-n { color: var(--color-fg-muted); }
+@media (max-width: 480px) { .lx .lx-pi-r { grid-template-columns: 22px minmax(0, 1fr) auto; gap: 8px; } }
 </style>
 </head>
 <body>
 <div class="lx" lang="it">
   <header id="titolo">
     <h1>Export dei territori italiani: filiere, mercati e accesso</h1>
-    <p class="lx-sub">A cura di Jacopo Naidi. Dati aggiornati al 30 novembre 2026, da fonti pubbliche, ricalcolati e verificati: l'elenco è in fondo alla pagina, in "Come sono fatti i numeri e limiti". Date e prossimi aggiornamenti delle fonti sono nella scheda "Fonti e aggiornamenti".</p>
+    <p class="lx-sub">A cura di Jacopo Naidi. Dati aggiornati al 3 dicembre 2026, da fonti pubbliche, ricalcolati e verificati: l'elenco è in fondo alla pagina, in "Come sono fatti i numeri e limiti". Date e prossimi aggiornamenti delle fonti sono nella scheda "Fonti e aggiornamenti".</p>
   </header>
 
   <p class="lx-take" id="come-funziona">La pagina divide l'Italia in 12 territori, ognuno fatto da un gruppo di province. Per ogni territorio mostra cosa esportano le imprese e verso quali Paesi. Mostra poi dove vendono meno del resto d'Italia negli stessi settori, che qui chiamiamo filiere. Questa differenza è l'export mancante: uno spazio da capire con le imprese, non una previsione di vendita. Accanto c'è la domanda del Paese: quanto importa da tutto il mondo, se cresce e quanto pesa l'Italia. Uno spazio grande, in un mercato grande e in crescita, è un tema da approfondire.</p>
@@ -493,6 +513,7 @@ body { padding: 24px 28px 48px; max-width: 1280px; margin: 0 auto; font-size: va
     <div id="paese-contesto" data-draw="contesto" data-source="contesto_paesi"></div>
     <section class="lx-card" id="paese-domanda">
       <h2>Quanto importa il Paese, filiera per filiera</h2>
+      <div class="lx-pi" id="paese-ponte" data-draw="ponte"></div>
       <div class="lx-anni-frase" data-draw="pae-frase"></div>
       <p class="lx-note">Per ogni filiera: import medio annuo 2023-2025 del Paese da tutto il mondo e quanto arriva dall'Italia, in milioni di euro; variazione dell'import e quota dell'Italia, sopra, pari o sotto la media del Paese su tutte le filiere (<span data-draw="pae-media">-</span>). Spazio del territorio: export mancante di <span data-draw="pae-dr">-</span>, il territorio scelto nella scheda Territorio, media 2023-2025; il trattino vuol dire meno di 1 milione o coppia esclusa dal calcolo. Ogni colonna con barre ha la sua scala, scritta sotto il titolo.</p>
       <div class="lx-controls lx-ordina" id="paese-ordina"><span class="lx-note">Ordina per</span><button type="button" class="lx-ord" data-ord="pae" data-k="import_mln" aria-pressed="true">Import, come oggi</button><button type="button" class="lx-ord" data-ord="pae" data-k="import_da_italia_mln" aria-pressed="false">Vendite italiane</button><button type="button" class="lx-ord" data-ord="pae" data-k="spazio" aria-pressed="false">Spazio del territorio</button></div>
@@ -859,6 +880,7 @@ body { padding: 24px 28px 48px; max-width: 1280px; margin: 0 auto; font-size: va
         </table>
       </div>
       <p class="lx-note">"Prossimo dato della fonte" è quando la fonte pubblica il dato nuovo. Nella pagina il dato arriva più tardi, quando la pagina viene aggiornata.</p>
+      <p class="lx-note">Totale delle importazioni di merci, nel riquadro in apertura della scheda Paesi e domanda: ONU Comtrade ed Eurostat Comext, codice TOTAL, scarico del 3 dicembre 2026. Per i Paesi UE una parte delle importazioni è pubblicata da Eurostat solo per capitolo (dati riservati e stime): la domanda per filiera non la comprende e il riquadro la mostra a parte.</p>
     </section>
 
     <section class="lx-card lx-txt" id="fonti-metodo">
@@ -922,6 +944,7 @@ body { padding: 24px 28px 48px; max-width: 1280px; margin: 0 auto; font-size: va
       <li>Soglia: un Paese entra in lista se l'export mancante vale almeno lo 0,5% del perimetro del territorio.</li>
       <li>Domanda: import del Paese da tutto il mondo nella filiera, media 2023-2025 e crescita, in euro. Non conta la merce che il Paese reimporta da sé stesso. Fonti: ONU Comtrade per i 30 Paesi fuori UE (dollari in euro con il cambio medio BCE di ogni anno), Eurostat per i 26 Paesi UE. Filiere ricostruite dai codici doganali con la stessa tabella in tutte le schede: i codici sono nella scheda Mercato e accesso. Quota Italia media 2023-2025: import medio dall'Italia diviso import medio. Nelle liste domanda e quota sono medie delle filiere, pesate per l'export mancante.</li>
       <li>Manca la domanda per i Paesi fuori dai 56 con dati ONU o Eurostat, per esempio la Turchia.</li>
+      <li>Totale delle importazioni di merci: il riquadro in apertura della scheda Paesi e domanda va, per ogni Paese, dal totale delle merci (ONU Comtrade o Eurostat, codice TOTAL, stessi anni della domanda) alle 19 filiere, gruppo per gruppo: reimportazioni, energia, minerali, oro e preziosi, farmaci, auto e altri mezzi di trasporto, pesca e tabacco, voci escluse dalla tabella dei codici, merci senza codice di prodotto, altro. I servizi non sono contati. Per i Paesi UE Eurostat pubblica una parte delle merci solo per capitolo (dati riservati e stime): la domanda per filiera, costruita dalle voci a 4 cifre, non la comprende.</li>
       <li>Paesi aggiunti il 30 novembre 2026: 25, tra cui Emirati Arabi Uniti, Australia, Singapore, Norvegia, Israele e Hong Kong. Per alcuni gli anni sono meno: Emirati Arabi Uniti solo 2023, quindi niente crescita; Taiwan 2023 e 2024 (in ONU Comtrade compare come "Other Asia, nes", codice 490); Qatar 2025 dalla fonte nazionale. Hong Kong, Singapore ed Emirati Arabi Uniti sono centri di scambio: una parte dell'import riparte verso altri Paesi. Dazi: per Qatar, Oman, Kuwait ed Emirati Arabi Uniti si applica la tariffa doganale comune del Golfo, letta da quella dell'Arabia Saudita; per gli altri Paesi le tariffe ufficiali dei Paesi; per Filippine e Marocco il dato non è disponibile e si rimanda alla consultazione ufficiale. Accise e imposte particolari solo per alcuni Paesi. Liste, soglia, spazio per tendenza e copertura dei codici restano sui 31 Paesi fino all'aggiornamento di dicembre.</li>
       <li>Regole di calcolo. Resto d'Italia: somma degli altri 11 territori; per tessile, abbigliamento e pelle e calzature i territori della moda, come nell'export mancante, anche nella variazione 2023-2025 delle opportunità e nella domanda degli Emirati Arabi Uniti nelle liste (fino all'aggiornamento di dicembre). Le quote del territorio e del resto d'Italia sono sul loro export mondiale della filiera. Media trainata da un territorio: un solo altro territorio fa più di metà dell'export del resto d'Italia in quella filiera e Paese. Filiere concentrate, metallurgia verso i Paesi dell'oro e rischio imprese SACE sono tolti solo dall'export mancante. Restano nel perimetro e nella lista Consolidare. Peso PMI: quota PMI del settore divisa per 0,49; le filiere senza quota PMI (per esempio agricoltura e pesca) hanno peso 1. HHI: calcolato sull'export core PMI 2025 verso tutti i Paesi. Pesca, tabacco e stampa, che la tabella dei codici non comprende, usano tutto il capitolo doganale (03, 24, 49). Arrotondamento commerciale (da 5 in su), una sola volta, sul valore finale. Nei numeri in miliardi la pagina mostra due decimali.</li>
       <li>Export, liste e domanda ricalcolati al 21 novembre 2026; dazi aggiornati al 24 novembre 2026; correzioni del 27 e del 30 novembre 2026 nel registro della scheda Fonti e aggiornamenti. Prossimo aggiornamento dei dati Istat dopo l'uscita dell'11 dicembre 2026.</li>
@@ -935,14 +958,14 @@ body { padding: 24px 28px 48px; max-width: 1280px; margin: 0 auto; font-size: va
     </ul>
   </details>
 </div>
-<script src="js/d3.v7.min.js?v=12"></script>
-<script src="js/lx-dash.js?v=12"></script>
-<script src="js/lx-base.js?v=12"></script>
-<script src="js/lx-dr.js?v=12"></script>
-<script src="js/lx-altro.js?v=12"></script>
-<script src="js/lx-ma.js?v=12"></script>
-<script src="js/lx-fonti.js?v=12"></script>
-<script src="js/lx-gruppi.js?v=12"></script>
-<script src="js/lx-grafici.js?v=12"></script>
+<script src="js/d3.v7.min.js?v=13"></script>
+<script src="js/lx-dash.js?v=13"></script>
+<script src="js/lx-base.js?v=13"></script>
+<script src="js/lx-dr.js?v=13"></script>
+<script src="js/lx-altro.js?v=13"></script>
+<script src="js/lx-ma.js?v=13"></script>
+<script src="js/lx-fonti.js?v=13"></script>
+<script src="js/lx-gruppi.js?v=13"></script>
+<script src="js/lx-grafici.js?v=13"></script>
 </body>
 </html>

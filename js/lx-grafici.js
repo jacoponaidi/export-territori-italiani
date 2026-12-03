@@ -234,6 +234,71 @@
   });
 
   // ---------- il Paese, filiera per filiera ----------
+  // ---------- Ponte delle importazioni (proposta del 3/12/2026): dal totale delle merci del Paese alle 19 filiere ----------
+  const PI_IC = {
+    totale: '<rect x="3" y="7" width="18" height="12" rx="1"/><path d="M3 11h18M8 7v12M16 7v12M8 7l2-3h4l2 3"/>',
+    reimportazioni: '<path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/>',
+    energia: '<path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-2 1-4 2-5 0 2 1 3 2 3 0-3 1-6 2-9z"/>',
+    minerali: '<path d="M4 18l3-8 5-4 6 3 2 9z"/><path d="M7 10l5 2 6-3M12 12l-1 6"/>',
+    oro: '<path d="M7 4h10l4 5-9 11L3 9z"/><path d="M3 9h18M9 4l3 16M15 4l-3 16"/>',
+    farmaci: '<rect x="3" y="8.5" width="18" height="7" rx="3.5" transform="rotate(-35 12 12)"/><path d="M9.2 8l5.6 8"/>',
+    trasporti: '<path d="M4 16v-4l2-5h12l2 5v4z"/><circle cx="7.5" cy="17" r="1.8"/><circle cx="16.5" cy="17" r="1.8"/><path d="M4 12h16"/>',
+    pesca_tabacco: '<path d="M3 12c3-4 8-5 12-2l5-3v10l-5-3c-4 3-9 2-12-2z"/><circle cx="7.5" cy="11.5" r=".6"/>',
+    voci_filiere: '<rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 9.5h16M4 14.5h16M9.5 4v16M14 15.5l4 3.5M18 15.5l-4 3.5"/>',
+    senza_codice: '<path d="M5 6v12M8 6v12M11 6v8M14 6v12M17 6v8M19 6v12"/><path d="M4 20L20 4"/>',
+    altro: '<circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/>',
+    solo_capitolo: '<rect x="4" y="4" width="16" height="16" rx="1"/><path d="M10 9.5a2 2 0 1 1 2.8 1.8c-.6.3-.8.7-.8 1.4v.6M12 16v.3"/>',
+    non_ripartito: '<path d="M5 12h14M12 5v14" stroke-dasharray="2 2"/>',
+    servizi: '<rect x="3" y="5" width="18" height="11" rx="1"/><path d="M8 20h8M12 16v4"/>',
+    filiere: '<path d="M3 20V10l5 3V10l5 3V6h3l1 5h4v9z"/>',
+  };
+  const PI_COL = ['var(--color-fg)', '#6f6b64', '#a19c92', '#c9c4ba', '#e4e0d8'];
+  const ponteRows = () => { const s = dash.data('ponte_import'); return s.status === 'ok' ? s.data.filter((r) => r.paese_cod === LX.paese) : null; };
+  LX.ponteFil = () => { const rows = ponteRows(); return rows ? rows.find((r) => r.tipo === 'filiere') || null : null; };
+  const piIcona = (k) => {
+    const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('class', 'lx-pi-ic');
+    s.innerHTML = PI_IC[k] || PI_IC.altro; return s;
+  };
+  const piRiga = (r, cls, valore) => {
+    const d = document.createElement('div'); d.className = 'lx-pi-r' + (cls ? ' ' + cls : ''); d.dataset.key = encodeURIComponent(r.chiave);
+    const t = document.createElement('div'); t.className = 'lx-pi-t';
+    const b = document.createElement('b'); b.textContent = r.etichetta;
+    const s = document.createElement('span'); s.textContent = r.motivo || '';
+    t.append(b, s);
+    const n = document.createElement('div'); n.className = 'lx-pi-n'; n.textContent = valore;
+    d.append(piIcona(r.icona), t, n); return d;
+  };
+  dash.draw('ponte', (el) => {
+    el.replaceChildren();
+    const rows = ponteRows();
+    const tot = rows ? rows.find((r) => r.tipo === 'totale') : null, fil = rows ? rows.find((r) => r.tipo === 'filiere') : null;
+    if (!tot || !fil || !(N(tot.mld) > 0)) { el.hidden = true; return; }
+    el.hidden = false;
+    const p = document.createElement('p'); p.className = 'lx-pi-frase';
+    const q = document.createElement('b'); q.textContent = f.dec(N(fil.quota_pct)) + '%';
+    p.append('Le 19 filiere della pagina sono il ', q, ' delle importazioni di merci ' + tot.di_paese + ': ' + f.mld(N(fil.mld)) + " miliardi di euro l'anno su " + f.mld(N(tot.mld)) + ' (' + tot.media_testo + ').');
+    const seg = [fil].concat(rows.filter((r) => N(r.barra)).sort((a, b) => N(a.barra) - N(b.barra)), rows.filter((r) => r.tipo === 'altre_barra'));
+    const bar = document.createElement('div'); bar.className = 'lx-pi-bar'; bar.setAttribute('role', 'img');
+    bar.setAttribute('aria-label', 'Importazioni di merci ' + tot.di_paese + ': ' + seg.map((r) => r.etichetta_barra + ' ' + f.mld(N(r.mld)) + ' miliardi').join(', '));
+    const leg = document.createElement('div'); leg.className = 'lx-pi-leg';
+    seg.forEach((r, i) => {
+      const d = document.createElement('div'); d.style.flex = Math.max(0, N(r.mld)) + ' 1 0'; d.style.background = PI_COL[i]; bar.append(d);
+      const s = document.createElement('span'); const k = document.createElement('i'); k.style.background = PI_COL[i];
+      s.append(k, r.etichetta_barra + ' ' + f.mld(N(r.mld))); leg.append(s);
+    });
+    el.append(p, bar, leg);
+    rows.filter((r) => r.tipo === 'caso').sort((a, b) => N(a.ordine) - N(b.ordine)).forEach((r) => { const c = document.createElement('p'); c.className = 'lx-pi-caso'; c.textContent = r.motivo; el.append(c); });
+    const det = document.createElement('details'); det.className = 'lx-pi-det';
+    const sm = document.createElement('summary'); sm.textContent = 'Cosa resta fuori e perché'; det.append(sm);
+    det.append(piRiga(tot, 'tot', f.mld(N(tot.mld))));
+    rows.filter((r) => r.tipo === 'esclusa' && N(r.mld) !== 0).sort((a, b) => N(a.ordine) - N(b.ordine)).forEach((r) => det.append(piRiga(r, '', '- ' + f.mld(N(r.mld)))));
+    rows.filter((r) => r.tipo === 'servizi').forEach((r) => det.append(piRiga(r, 'serv', '-')));
+    det.append(piRiga(fil, 'fin', f.mld(N(fil.mld))));
+    const nt = document.createElement('p'); nt.className = 'lx-note'; nt.textContent = "Miliardi di euro l'anno, " + tot.media_testo + ', arrotondati riga per riga: la somma può differire di qualche centesimo.';
+    det.append(nt); el.append(det);
+  });
+
   const paeRows = () => { const s = dash.data('domanda_paesi'); return s.status === 'ok' ? s.data.filter((r) => r.paese_cod === LX.paese) : null; };
   const paeSpazio = () => {
     const s = dash.data('opportunita');
@@ -272,7 +337,11 @@
     if (!rows || !rows.length) { el.textContent = '-'; return; }
     const sp = paeSpazio();
     const ti = d3.sum(rows, (r) => N(r.import_mln)), tt = d3.sum(rows, (r) => N(r.import_da_italia_mln));
-    const r1 = LX.maNome(LX.paese) + LX.maVerbo(LX.paese, ' importa ', ' importano ') + f.int(ti) + " milioni di euro l'anno nelle " + rows.length + " filiere della pagina (media 2023-2025). L'Italia ne vende " + f.int(tt) + ' milioni, ' + LX.il(f.dec(tt / ti * 100) + '%') + '.';
+    // dal 3/12/2026: il numero delle 19 filiere in miliardi, dallo stesso campo del riquadro del ponte (dataset ponte_import)
+    const pf = LX.ponteFil ? LX.ponteFil() : null;
+    const r1 = pf
+      ? LX.maNome(LX.paese) + LX.maVerbo(LX.paese, ' importa ', ' importano ') + f.mld(N(pf.mld)) + " miliardi di euro l'anno nelle " + rows.length + ' filiere della pagina (' + pf.media_testo + "). L'Italia ne vende " + f.int(tt) + ' milioni, ' + LX.il(f.dec(tt / ti * 100) + '%') + '.'
+      : LX.maNome(LX.paese) + LX.maVerbo(LX.paese, ' importa ', ' importano ') + f.int(ti) + " milioni di euro l'anno nelle " + rows.length + " filiere della pagina (media 2023-2025). L'Italia ne vende " + f.int(tt) + ' milioni, ' + LX.il(f.dec(tt / ti * 100) + '%') + '.';
     const top = rows.slice().sort((a, b) => N(b.import_da_italia_mln) - N(a.import_da_italia_mln)).slice(0, 3);
     const r2 = "Le filiere dove l'Italia vende di più: " + top.map((r, i) => r.filiera + ' (' + f.int(N(r.import_da_italia_mln)) + (i === 0 ? ' milioni)' : ')')).join(', ') + '.';
     let r3 = '';
@@ -376,7 +445,7 @@
   // ---------- ascolti: menu e pulsanti che ci sono già ----------
   const ANNI = ['anni-frase', 'anni-tot', 'anni-var', 'tab-anni', 'scala'];
   const FIL = ['fil-frase', 'fil-media', 'tab-fil-bar', 'scala'];
-  const PAE = ['pae-frase', 'pae-media', 'pae-dr', 'tab-pae', 'scala'];
+  const PAE = ['pae-frase', 'pae-media', 'pae-dr', 'tab-pae', 'scala', 'ponte'];
   const CONC = ['conc-frase', 'tab-conc-ita', 'tab-conc-forn', 'scala'];
   // dopo gli ascolti già presenti, che aggiornano la scelta (territorio, Paese, filiera)
   const dopo = (nomi) => setTimeout(() => nomi.forEach((n) => dash.draw(n)), 0);
