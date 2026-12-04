@@ -8,6 +8,8 @@
     'gruppi_coppie', 'gruppi_dr', 'filiere_anni', 'ponte_import'];
   const stato = {};
   DATASET.forEach((k) => { stato[k] = { status: 'loading', data: null }; });
+  // file della scheda Selezione di province (sel_*): caricati solo quando la scheda li chiede (proposta del 3/12/2026)
+  const caricaSel = (k) => { stato[k] = { status: 'loading', data: null }; carica(k); };
   const disegni = new Map();
   const ascolti = [];
 
@@ -25,7 +27,7 @@
       if (typeof fn === 'function') disegni.set(nome, fn);
       esegui(nome);
     },
-    data(id) { return stato[id] || { status: 'error', data: null }; },
+    data(id) { if (!stato[id] && /^sel_[a-z_]+$/.test(id)) caricaSel(id); return stato[id] || { status: 'error', data: null }; },
     onData(fn) { ascolti.push(fn); },
     setLink(id) {
       try { history.replaceState(null, '', '#' + id); } catch (e) { /* niente */ }
@@ -43,10 +45,11 @@
     attesa = requestAnimationFrame(() => { attesa = null; ridisegnaTutto(); });
   }
 
-  DATASET.forEach((k) => {
+  function carica(k) {
     fetch('dati/' + k + '.json', { cache: 'no-cache' })
       .then((r) => { if (!r.ok) throw new Error(r.status + ' ' + r.statusText); return r.json(); })
       .then((j) => { stato[k] = { status: 'ok', data: j.rows }; ridisegnaPresto(); })
       .catch((e) => { console.error('Dati non caricati: ' + k, e); stato[k] = { status: 'error', data: null }; ridisegnaPresto(); });
-  });
+  }
+  DATASET.forEach(carica);
 })();

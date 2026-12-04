@@ -207,19 +207,26 @@ body { padding: 24px 28px 48px; max-width: 1280px; margin: 0 auto; font-size: va
 .lx .lx-pi-r.fin { border-bottom: 0; border-top: 2px solid var(--color-fg); }
 .lx .lx-pi-r.serv .lx-pi-n { color: var(--color-fg-muted); }
 @media (max-width: 480px) { .lx .lx-pi-r { grid-template-columns: 22px minmax(0, 1fr) auto; gap: 8px; } }
+/* selezione di province (proposta del 3/12/2026) */
+.lx .lx-sel-prov { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 4px 16px; }
+.lx .lx-sel-prov label { color: var(--color-fg); }
+.lx .lx-sel-prov:empty, .lx #sez-sel [data-draw="sel-scelte"]:empty, .lx #sez-sel [data-draw="sel-stato"]:empty, .lx #sez-sel [data-draw="sel-nome"]:empty, .lx #sez-sel [data-draw="sel-pesi"]:empty { display: none; }
+.lx button.lx-sbtn, .lx button.lx-sord { font: inherit; font-size: var(--cds-font-size-caption); padding: 4px 12px; border-radius: 14px; border: 1px solid var(--color-border-line); background: var(--color-bg); color: var(--color-fg); cursor: pointer; }
+.lx button.lx-sord[aria-pressed="true"] { background: var(--color-fg); border-color: var(--color-fg); color: var(--color-bg); }
 </style>
 </head>
 <body>
 <div class="lx" lang="it">
   <header id="titolo">
     <h1>Export dei territori italiani: filiere, mercati e accesso</h1>
-    <p class="lx-sub">A cura di Jacopo Naidi. Dati aggiornati al 3 dicembre 2026, da fonti pubbliche, ricalcolati e verificati: l'elenco è in fondo alla pagina, in "Come sono fatti i numeri e limiti". Date e prossimi aggiornamenti delle fonti sono nella scheda "Fonti e aggiornamenti".</p>
+    <p class="lx-sub">A cura di Jacopo Naidi. Dati aggiornati al 4 dicembre 2026, da fonti pubbliche, ricalcolati e verificati: l'elenco è in fondo alla pagina, in "Come sono fatti i numeri e limiti". Date e prossimi aggiornamenti delle fonti sono nella scheda "Fonti e aggiornamenti".</p>
   </header>
 
   <p class="lx-take" id="come-funziona">La pagina divide l'Italia in 12 territori, ognuno fatto da un gruppo di province. Per ogni territorio mostra cosa esportano le imprese e verso quali Paesi. Mostra poi dove vendono meno del resto d'Italia negli stessi settori, che qui chiamiamo filiere. Questa differenza è l'export mancante: uno spazio da capire con le imprese, non una previsione di vendita. Accanto c'è la domanda del Paese: quanto importa da tutto il mondo, se cresce e quanto pesa l'Italia. Uno spazio grande, in un mercato grande e in crescita, è un tema da approfondire.</p>
 
   <nav class="lx-tabs" role="tablist" id="schede">
     <button class="lx-tab" role="tab" data-tab="sez-dr" aria-selected="true">Territorio</button>
+    <button class="lx-tab" role="tab" data-tab="sez-sel" aria-selected="false">Selezione di province</button>
     <button class="lx-tab" role="tab" data-tab="sez-paesi" aria-selected="false">Paesi e domanda</button>
     <button class="lx-tab" role="tab" data-tab="sez-filiere" aria-selected="false">Filiere</button>
     <button class="lx-tab" role="tab" data-tab="sez-ma" aria-selected="false">Mercato e accesso</button>
@@ -502,6 +509,217 @@ body { padding: 24px 28px 48px; max-width: 1280px; margin: 0 auto; font-size: va
         <div><h3>Cosa dicono i dati più recenti</h3><p data-draw="drv" data-source="dr_scheda" data-field="dati_nuovi" data-fmt="text">-</p></div>
         <div><h3>Interessi da valorizzare</h3><ul class="lx-terr" data-draw="dr-int" data-source="dr_scheda" data-field="interessi"></ul></div>
       </div>
+    </section>
+  </section>
+
+  <section class="lx-sec" id="sez-sel" hidden>
+    <p class="lx-take" id="sel-intro">Qui si scelgono una o più province, anche di regioni e territori diversi. La scheda rifà sul totale delle province scelte gli stessi calcoli della scheda Territorio, con gli stessi riquadri. I riquadri che valgono solo per un territorio restano al loro posto, con una riga che dice perché per una selezione non ci sono.</p>
+    <div class="lx-controls">
+      <label>Regione <select class="dash-select" data-draw="sel-regione" aria-label="Regione"></select></label>
+      <label>Tutte le province di un territorio <select class="dash-select" data-draw="sel-scorciatoia" aria-label="Tutte le province di un territorio"></select></label>
+    </div>
+    <div class="lx-sel-prov" data-draw="sel-province"></div>
+    <div class="lx-controls"><button type="button" class="lx-sbtn" id="sel-tutta">Tutta la regione</button><button type="button" class="lx-sbtn" id="sel-togli">Togli tutto</button></div>
+    <p class="lx-note" data-draw="sel-scelte"></p>
+    <p class="lx-take" data-draw="sel-stato"></p>
+
+    <h2 id="sel-nome" data-draw="sel-nome"></h2>
+    <p class="lx-note" data-draw="sel-pesi"></p>
+    <p class="lx-note" id="sel-sintesi">Sintesi. Per una selezione di province questo riquadro non c'è: la sintesi è scritta a mano per ogni territorio.</p>
+
+    <section class="lx-card lx-txt" id="sel-leggere">
+      <h2>Come leggere i numeri della selezione</h2>
+      <p>Istat attribuisce l'export alla provincia dove la merce è prodotta o lavorata. Un'impresa con più stabilimenti può indicare la provincia del magazzino: in una provincia il dato può riflettere poche grandi imprese.</p>
+      <p>Resto d'Italia: tutte le 107 province meno quelle scelte; per tessile, abbigliamento e pelle e calzature le province dei quattro territori della moda (Veneto Ovest e Trentino Alto Adige; Veneto Est e Friuli Venezia Giulia; Emilia Romagna e Marche; Basilicata, Puglia e Molise) meno quelle scelte. Quote, variazioni, spazio e liste sono ricalcolati sul totale della selezione: lo spazio di più province non è la somma degli spazi di ciascuna.</p>
+      <p>Valori sotto 1 milione: non si mostrano, perché troppo piccoli per essere significativi; la variazione si mostra solo se il 2023 e il 2025 sono almeno 1 milione. I dati per provincia sono pubblicati da Istat.</p>
+      <p>Anni 2023-2025, dati definitivi. Fonte: Istat Coeweb, export delle province, scarico del 3/12/2026; metallurgia senza oro, mobili e altre manifatture senza gioielli. Domanda dei Paesi come nella scheda Paesi e domanda; liste e soglia, come nel resto della pagina, sui 31 Paesi.</p>
+    </section>
+
+    <div class="lx-kpis" id="sel-numeri">
+      <div class="lx-kpi"><span class="lab">Export 2025</span><span class="big"><span data-draw="sel-v" data-field="export_2025_mld" data-fmt="mld">-</span> mld</span><span class="sm">2025: <span data-draw="sel-v" data-field="var_2025_pct" data-fmt="pctd">-</span></span></div>
+      <div class="lx-kpi"><span class="lab">Export "core PMI" 2025</span><span class="big"><span data-draw="sel-v" data-field="core_pmi_mld" data-fmt="mld">-</span> mld</span><span class="sm"><span data-draw="sel-v" data-field="passaggio_core" data-fmt="text">-</span></span><span class="sm">Concentrazione per Paese (HHI): <span data-draw="sel-v" data-field="hhi" data-fmt="int">-</span></span></div>
+      <div class="lx-kpi"><span class="lab">Soglia per entrare in lista</span><span class="big"><span data-draw="sel-v" data-field="soglia_mln" data-fmt="int">-</span> mln</span><span class="sm">Un Paese entra in lista se la selezione potrebbe venderci almeno questa cifra in più all'anno, rispetto a come vende il resto d'Italia.</span><span class="sm">È lo 0,5% del perimetro della selezione, <span data-draw="sel-v" data-field="perimetro_cap16_mln" data-fmt="int">-</span> mln. Il perimetro è l'export medio annuo 2023-2025 nelle filiere da almeno 20 milioni. Restano fuori prodotti petroliferi raffinati, farmaci, auto finite, mezzi di trasporto, oro e gioielli.</span></div>
+      <div class="lx-kpi"><span class="lab">Paesi sopra soglia</span><span class="big"><span data-draw="sel-v" data-field="n_approfondire" data-fmt="int">-</span> da approfondire + <span data-draw="sel-v" data-field="n_aprire" data-fmt="int">-</span> da aprire</span><span class="sm">Da approfondire: già tra i primi 10 mercati della selezione, ma con spazio per vendere di più. Da aprire: fuori dai primi 10. I Paesi da consolidare (i primi 10 mercati) non hanno soglia e non sono contati qui.</span><span class="sm">Export mancante: quanto la selezione venderebbe in più nel Paese se, filiera per filiera, ci mandasse la stessa quota del resto d'Italia. Il calcolo dà più peso ai settori dove esportano soprattutto le PMI, le imprese sotto i 250 addetti.</span></div>
+    </div>
+    <p class="lx-note" id="sel-numeri-nota">Export "core PMI": export totale della selezione nel 2025 senza prodotti petroliferi raffinati, farmaci, navi e oro. Sono flussi di pochi grandi operatori: spostano i totali ma dicono poco sulle PMI. Fonte: Istat Coeweb, la banca dati Istat sul commercio estero, somma delle province scelte. HHI (indice di concentrazione): quanto l'export core PMI 2025 dipende da pochi Paesi. Va da 0 (molto diversificato) a 10.000 (un solo Paese); sotto 1.000 l'export è diversificato. Variazione: 2025 sul 2024. Valori in miliardi, arrotondati. Nel passaggio dal totale al core PMI ogni voce è arrotondata da sola: il risultato può differire di 0,01 dalla somma dei numeri scritti.</p>
+    <p class="lx-note" id="sel-semestre">1° semestre 2026. Per una selezione di province questo dato non c'è: la selezione usa solo gli anni 2023, 2024 e 2025, che sono definitivi.</p>
+
+    <section class="lx-card lx-txt" id="sel-terr-rischi">
+      <h2>Regioni, province e rischi</h2>
+      <p class="lx-note">Per una selezione di province questo riquadro non c'è: regioni e province vengono dalle pubblicazioni Istat sulle regioni e dalle Camere di commercio, con tutti i prodotti, e i rischi sono letture scritte a mano per ogni territorio.</p>
+    </section>
+
+    <section class="lx-card" id="sel-territorio">
+      <h2>Il territorio: distretti e poli tecnologici</h2>
+      <p class="lx-note">Per una selezione di province questo riquadro non c'è: i Monitor dei distretti Intesa Sanpaolo seguono distretti e poli per regione, con periodi diversi da regione a regione, e i loro valori non si dividono per provincia.</p>
+    </section>
+
+    <section class="lx-card" id="sel-liste">
+      <h2>Le tre liste</h2>
+      <p class="lx-note">Colonne delle liste Approfondire e Aprire. Mercato: quanto il Paese importa ogni anno da tutto il mondo, media 2023-2025, nelle filiere dove la selezione ha almeno 1 milione di spazio. Domanda: crescita dell'import del Paese dal 2023 al 2025 in tutte le filiere dove la selezione ha spazio, anche sotto 1 milione; la quota Italia segue le stesse filiere. Quota Italia: parte dell'import del Paese che arriva dall'Italia, media 2023-2025. Domanda e quota sono medie delle filiere, con più peso dove l'export mancante della selezione è più grande. Per ogni filiera la quota è l'import medio dall'Italia diviso l'import medio totale. Variazione della quota: in punti percentuali dal 2023 al 2025 (per esempio -0,4 = da 11,4% a 11,0%). Filiere: le due con più export mancante, non le sole.</p>
+      <div class="lx-liste">
+        <div class="lx-lista lx-lista-c" id="sel-lista-consolidare">
+          <h3>1. Consolidare</h3>
+          <p class="lx-note">I primi 10 mercati della selezione per export medio 2023-2025: i Paesi dove le imprese vendono già, da presidiare. Peso: quota del Paese sull'export della selezione, nel perimetro. Var. 2023-25 della selezione: come è cambiato l'export della selezione verso il Paese tra il 2023 e il 2025. Domanda del Paese: come è cambiato l'import del Paese da tutto il mondo negli stessi anni. Conta le filiere che la selezione vende lì, con più peso a quelle dove la selezione esporta di più. Se la selezione va peggio della domanda, perde terreno; se va meglio, ne guadagna. La domanda è vuota dove i dati ONU o Eurostat mancano o coprono meno di metà dell'export della selezione verso il Paese.</p>
+          <div class="lx-wrap">
+            <table>
+              <thead><tr>
+                <th>Paese</th>
+                <th class="n">Export medio (mld/anno, media 2023-25)</th>
+                <th class="n">Peso sulla selezione (%, media 2023-25)</th>
+                <th class="n">Var. 2023-25 della selezione</th>
+                <th class="n">Domanda del Paese 2023-25</th>
+              </tr></thead>
+              <tbody data-draw="sel-liste-c"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="lx-lista" id="sel-lista-approfondire">
+          <h3>2. Approfondire</h3>
+          <p class="lx-note">Paesi già tra i primi 10, dove la selezione vende meno del resto d'Italia nelle stesse filiere. L'export mancante supera la soglia.</p>
+          <div class="lx-wrap">
+            <table>
+              <thead><tr>
+                <th>Paese</th>
+                <th class="n">Export mancante (mln/anno, media 2023-25)</th>
+                <th>Prime due filiere per spazio</th>
+                <th class="n">Mercato del Paese (mld/anno, media 2023-25)</th>
+                <th class="n">Domanda, var. 2023-25</th>
+                <th class="n">Quota Italia (%, media 2023-25)</th>
+                <th class="n">Quota Italia, var. 2023-25 (punti)</th>
+              </tr></thead>
+              <tbody data-draw="sel-liste-a"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="lx-lista" id="sel-lista-aprire">
+          <h3>3. Aprire</h3>
+          <p class="lx-note">Paesi fuori dai primi 10, dove la selezione vende meno del resto d'Italia. L'export mancante supera la soglia. Emirati Arabi Uniti, fino all'aggiornamento di dicembre: nessun dato ONU dopo il 2023, la domanda è la crescita 2023-25 dell'export del resto d'Italia verso gli Emirati Arabi Uniti nelle stesse filiere.</p>
+          <div class="lx-wrap">
+            <table>
+              <thead><tr>
+                <th>Paese</th>
+                <th class="n">Export mancante (mln/anno, media 2023-25)</th>
+                <th>Prime due filiere per spazio</th>
+                <th class="n">Mercato del Paese (mld/anno, media 2023-25)</th>
+                <th class="n">Domanda, var. 2023-25</th>
+                <th class="n">Quota Italia (%, media 2023-25)</th>
+                <th class="n">Quota Italia, var. 2023-25 (punti)</th>
+              </tr></thead>
+              <tbody data-draw="sel-liste-o"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="lx-card" id="sel-vuoto">
+      <h2>Come nasce lo spazio: il vuoto rispetto al resto d'Italia</h2>
+      <div class="lx-controls">
+        <label>Paese <select class="dash-select" data-draw="sel-sel-vuoto" aria-label="Paese per il confronto della selezione"></select></label>
+      </div>
+      <p class="lx-note">Un Paese alla volta, media 2023-2025. Per ogni filiera, il pallino pieno è la parte dell'export della selezione che va nel Paese. Il pallino vuoto è lo stesso per il resto d'Italia. La distanza tra i due, per l'export della selezione nella filiera e per il peso delle PMI, dà l'export mancante. È il numero a destra, in milioni l'anno, lo stesso delle caselle della matrice qui sotto. Si vedono le prime 12 filiere per export mancante. Il pallino pieno manca se l'export della selezione nel Paese è sotto 1 milione. Il totale per filiera su tutti i Paesi è nella tabella "Le filiere della selezione", più in basso.</p>
+      <div class="lx-chart small" data-draw="sel-vuoto"></div>
+    </section>
+
+    <section class="lx-card" id="sel-matrice">
+      <h2>Dove c'è spazio: filiere per Paesi</h2>
+      <p class="lx-note">In ogni casella l'export mancante della selezione, in milioni l'anno: quanto venderebbe in più in quel Paese e in quella filiera con la stessa quota del resto d'Italia. Più scura la casella, più spazio. Si vedono le prime 12 filiere e i primi 10 Paesi per export mancante. Paesi in grassetto: sopra la soglia della selezione.</p>
+      <p class="lx-note">Accanto al numero, il mercato del Paese nella filiera dal 2023 al 2025: ▲ verde cresce (oltre +2%), ▼ rossa cala (oltre -2%), ● grigio stabile. Nessun segno se manca il dato ONU o Eurostat. Tratteggio nero: in quel mercato l'Italia perde quota sui concorrenti, oltre 0,2 punti dal 2023 al 2025.</p>
+      <p class="lx-note">Tratteggio rosso: dal 2023 al 2025 l'export della selezione in quella filiera e Paese è andato peggio del resto d'Italia, di oltre 5 punti. Se l'export della selezione è cambiato di oltre il 50%, in più o in meno, il tratteggio rosso non c'è: il dato va verificato.</p>
+      <p class="lx-note">L'ultima riga somma tutte le filiere, anche quelle non mostrate e gli spazi sotto 1 milione. Per i Paesi in grassetto è il numero delle liste. Con il filtro sui mercati in crescita restano solo le caselle con ▲: filiere e Paesi si riordinano e il totale conta solo quelle. Passando sopra una casella si vede la domanda del Paese. Si vede anche come va l'export della selezione rispetto al resto d'Italia dal 2023 al 2025 (fonte Istat). Il confronto c'è solo dove la selezione esporta almeno 10 milioni in entrambi gli anni. Meglio o peggio vuol dire uno scarto di oltre 5 punti.</p>
+      <div class="lx-controls"><label><input type="checkbox" id="sel-chk-crescita"> Solo mercati in crescita (import del Paese oltre +2% tra il 2023 e il 2025)</label></div>
+      <div class="lx-wrap" data-draw="sel-matrice"></div>
+    </section>
+
+    <section class="lx-card" id="sel-opportunita">
+      <h2>Tutte le opportunità della selezione</h2>
+      <div class="lx-controls">
+        <label>Paese <select class="dash-select" data-draw="sel-opp-paese" aria-label="Paese"></select></label>
+        <label>Filiera <select class="dash-select" data-draw="sel-opp-fil" aria-label="Filiera"></select></label>
+        <label><input type="checkbox" id="sel-chk-soglia"> Solo Paesi sopra soglia</label>
+      </div>
+      <p class="lx-note">Le prime 60 coppie filiera-Paese, ordinate per export mancante. Quota nella selezione: parte dell'export della selezione nella filiera che va nel Paese (non il peso della filiera sulla selezione). Quota resto d'Italia: lo stesso per il resto d'Italia. Vuoto: differenza tra le due quote, in punti. Quota Italia: peso dell'Italia sull'import del Paese nella filiera. Export della selezione e del resto d'Italia, var.: come è cambiato il loro export verso il Paese nella filiera (fonte Istat). Le righe escluse dal calcolo dicono perché, con un solo motivo. Se i motivi sono più di uno, vale quest'ordine:</p>
+      <ul class="lx-elenco">
+        <li>filiera concentrata: oltre metà dell'export della selezione nella filiera va in un solo Paese;</li>
+        <li>metallurgia verso un Paese dell'oro: Svizzera, Emirati Arabi Uniti, Hong Kong e Turchia;</li>
+        <li>media trainata da un territorio: una sola parte del resto d'Italia fa più di metà del resto (un territorio intero fuori dalla selezione, o quello che resta di un territorio da cui vengono province scelte);</li>
+        <li>rischio imprese SACE sopra 70: indice della Mappa dell'Export SACE 2026.</li>
+      </ul>
+      <p class="lx-note">"Flusso della selezione sotto 10 mln" e "variazione della selezione molto forte" (oltre il 50%) dicono che il confronto con il resto d'Italia non si legge. Non sono elencate le coppie con meno di 1 milione di export mancante e meno di 5 milioni di export della selezione. Sono comunque nei totali delle liste e della matrice.</p>
+      <div class="lx-wrap">
+        <table>
+          <thead><tr>
+            <th>Filiera</th>
+            <th>Paese</th>
+            <th class="n">Export della selezione (mln/anno, media 2023-25)</th>
+            <th class="n">Quota nella selezione (%, media 2023-25)</th>
+            <th class="n">Quota resto d'Italia (%, media 2023-25)</th>
+            <th class="n">Vuoto (punti)</th>
+            <th class="n">Export mancante (mln/anno, media 2023-25)</th>
+            <th class="n">Import del Paese (mln/anno, media 2023-25)</th>
+            <th class="n">Import del Paese, var. 2023-25 (%)</th>
+            <th class="n">Quota Italia (%, media 2023-25)</th>
+            <th class="n">Quota Italia, var. 2023-25 (punti)</th>
+            <th class="n">Export della selezione, var. 2023-25 (%)</th>
+            <th class="n">Export resto d'Italia, var. 2023-25 (%)</th>
+            <th>Note</th>
+          </tr></thead>
+          <tbody data-draw="sel-tab-opp"></tbody>
+        </table>
+      </div>
+      <div class="lx-grp" id="sel-gruppi">
+        <h3>Dentro la filiera</h3>
+        <p class="lx-note">Per una selezione di province questo riquadro non c'è: i gruppi di prodotti sono fuori dalla prima versione della selezione.</p>
+      </div>
+    </section>
+    <section class="lx-card" id="sel-nascosto">
+      <h2>Spazio che la filiera non mostra</h2>
+      <p class="lx-note">Per una selezione di province questo riquadro non c'è: i gruppi di prodotti sono fuori dalla prima versione della selezione.</p>
+    </section>
+
+    <section class="lx-card" id="sel-filiere">
+      <h2>Le filiere della selezione</h2>
+      <div class="lx-anni-frase" data-draw="sel-anni-frase"></div>
+      <div class="lx-kpis" id="sel-anni-numeri">
+        <div class="lx-kpi"><span class="lab">Export delle filiere della selezione, 2023</span><span class="big"><span data-draw="sel-anni-tot" data-anno="2023">-</span> mln</span><span class="sm" data-draw="sel-anni-var" data-anno="2023">-</span></div>
+        <div class="lx-kpi"><span class="lab">Export delle filiere della selezione, 2024</span><span class="big"><span data-draw="sel-anni-tot" data-anno="2024">-</span> mln</span><span class="sm" data-draw="sel-anni-var" data-anno="2024">-</span></div>
+        <div class="lx-kpi"><span class="lab">Export delle filiere della selezione, 2025</span><span class="big"><span data-draw="sel-anni-tot" data-anno="2025">-</span> mln</span><span class="sm" data-draw="sel-anni-var" data-anno="2025">-</span></div>
+      </div>
+      <p class="lx-note">La vista d'insieme: l'export mancante di ogni filiera sommato su tutti i Paesi. Filiere da almeno 20 milioni l'anno, senza prodotti petroliferi raffinati, farmaci, auto finite, mezzi di trasporto, oro e gioielli. Quota PMI: parte dell'export del settore, in Italia, fatta dalle imprese sotto i 250 addetti. Con una quota del 49% il peso è 1; sopra pesa di più, sotto di meno. Agricoltura, silvicoltura e pesca non hanno una quota PMI: trattino, peso 1.</p>
+      <div class="lx-controls lx-ordina" id="sel-fil-ordina"><span class="lx-note">Ordina per</span><button type="button" class="lx-sord" data-k="medio" aria-pressed="true">Export medio 2023-25, come oggi</button><button type="button" class="lx-sord" data-k="var" aria-pressed="false">Variazione 2023-2025</button></div>
+      <div class="lx-wrap">
+        <table class="lx-bt lx-anni-tab">
+          <thead><tr>
+            <th>Filiera</th>
+            <th class="n">2023 (mln)</th>
+            <th class="n">2024 (mln)</th>
+            <th>2025 (mln)<span class="lx-scala">barra piena: <span data-draw="sel-scala" data-scala="anni-2025"></span></span></th>
+            <th>Variazione 2023-2025 (mln)<span class="lx-scala">calo a sinistra, crescita a destra; barra piena: <span data-draw="sel-scala" data-scala="anni-var"></span></span></th>
+            <th class="n">Var. della selezione 2023-25 (%)</th>
+            <th class="n">Var. resto d'Italia 2023-25 (%)</th>
+            <th class="n">La selezione va (2023-25)</th>
+            <th>Export mancante, tutti i Paesi (mln/anno, media 2023-25)<span class="lx-scala">barra piena: <span data-draw="sel-scala" data-scala="anni-spazio"></span></span></th>
+            <th class="n">Peso sulla selezione (%, media 2023-25)</th>
+            <th class="n">Quota PMI settore (%, 2024)</th>
+            <th class="n">di cui nei Paesi sopra soglia (mln/anno)</th>
+            <th>Concentrata su</th>
+            <th>Confronto</th>
+          </tr></thead>
+          <tbody data-draw="sel-tab-anni"></tbody>
+        </table>
+      </div>
+      <p class="lx-note">La selezione va: meglio o peggio con uno scarto di oltre 5 punti tra la variazione 2023-2025 della selezione e quella del resto d'Italia, altrimenti simile. Resto d'Italia: tutte le 107 province meno quelle scelte; per tessile, abbigliamento e pelle e calzature le province dei quattro territori della moda (Veneto Ovest e Trentino Alto Adige; Veneto Est e Friuli Venezia Giulia; Emilia Romagna e Marche; Basilicata, Puglia e Molise) meno quelle scelte (colonna Confronto). Nella frase e nei tre numeri in testa il resto d'Italia sono tutte le province meno quelle scelte, nelle stesse filiere. Fonte: Istat Coeweb, export delle province, anni 2023, 2024 e 2025, scarico del 3 dicembre 2026; oro (Istat SITC voce 97) e gioielli tolti.</p>
+    </section>
+
+    <section class="lx-card" id="sel-simili">
+      <h2>Territori con filiere simili</h2>
+      <p class="lx-note">Per una selezione di province questo riquadro non c'è: la somiglianza è calcolata tra i 12 territori, uno con l'altro.</p>
+    </section>
+
+    <section class="lx-card lx-txt" id="sel-testi">
+      <h2>Il quadro del territorio: mercati e temi</h2>
+      <p class="lx-note">Per una selezione di province questo riquadro non c'è: mercati, dati recenti e interessi sono scritti a mano per ogni territorio.</p>
     </section>
   </section>
 
@@ -881,6 +1099,7 @@ body { padding: 24px 28px 48px; max-width: 1280px; margin: 0 auto; font-size: va
       </div>
       <p class="lx-note">"Prossimo dato della fonte" è quando la fonte pubblica il dato nuovo. Nella pagina il dato arriva più tardi, quando la pagina viene aggiornata.</p>
       <p class="lx-note">Totale delle importazioni di merci, nel riquadro in apertura della scheda Paesi e domanda: ONU Comtrade ed Eurostat Comext, codice TOTAL, scarico del 3 dicembre 2026. Per i Paesi UE una parte delle importazioni è pubblicata da Eurostat solo per capitolo (dati riservati e stime): la domanda per filiera non la comprende e il riquadro la mostra a parte.</p>
+      <p class="lx-note">Selezione di province (scheda Selezione di province). Istat Coeweb, export delle 107 province per settore (CPA) e Paese, anni 2023-2025, dati grezzi in euro, scarico del 3/12/2026; oro tolto con Istat SITC voce 97 per provincia. La somma delle province di ogni territorio è uguale, valore per valore, ai dati del territorio usati nella pagina. Le province della Sardegna sono sommate in una sola area: dal 2026 Istat usa le province nuove e le serie non sono ricostruite. Regole: le stesse della scheda Territorio, ricalcolate sul totale della selezione, con il resto d'Italia uguale a tutte le province meno quelle scelte. Valori sotto 1 milione non mostrati.</p>
     </section>
 
     <section class="lx-card lx-txt" id="fonti-metodo">
@@ -953,19 +1172,21 @@ body { padding: 24px 28px 48px; max-width: 1280px; margin: 0 auto; font-size: va
       <li>Territori con filiere simili: per ogni territorio, i due territori con l'indice di somiglianza più alto. L'indice dice quanta parte dell'export nel perimetro i due territori hanno nelle stesse filiere (media 2023-2025). Casi a confronto: nelle filiere in comune, i Paesi dove il territorio simile esporta almeno 10 milioni l'anno e ha una quota più alta di almeno 3 punti. L'export in più usa la regola dell'export mancante, peso PMI compreso, con un solo territorio come termine di paragone invece del resto d'Italia. Stesse esclusioni dell'export mancante. Tessile, abbigliamento e pelle e calzature: a confronto solo se il territorio simile è tra Veneto Ovest e Trentino Alto Adige; Veneto Est e Friuli Venezia Giulia; Emilia Romagna e Marche; Basilicata, Puglia e Molise. Se il territorio successivo ha un indice quasi uguale (meno di mezzo punto di differenza), la frase che compare passando sopra lo dice.</li>
       <li>Le liste sono ipotesi da verificare con le imprese. I valori 2025 di province e regioni nel riquadro "Regioni e province" sono controllati con Istat Coeweb (scarichi del 20 e del 22 novembre 2026).</li>
       <li>Dettaglio per gruppo di prodotti: export delle province per gruppo (Istat, classificazione dei prodotti CPA a 3 cifre, il dettaglio più fine pubblicato per provincia), media 2023-2025, estrazione del 25 novembre 2026. Stesso calcolo e stesse esclusioni dell'export mancante, peso PMI della filiera. Lo spazio nel gruppo non si somma e non si confronta con lo spazio della filiera. Si mostrano solo i gruppi con almeno 5 milioni l'anno di spazio e almeno 10 milioni l'anno di export del territorio nel Paese. Filiere con un solo gruppo (bevande, mobili, pesca, tabacco, componenti auto): nessun dettaglio. Metallurgia senza l'oro e occhiali, strumenti e altro senza i gioielli, come nella filiera. Se la filiera del territorio è concentrata in un solo Paese, i suoi gruppi non si mostrano. Lo stesso vale per un gruppo con oltre metà dell'export del territorio in un solo Paese. Se la coppia filiera-Paese è esclusa perché la media è trainata da un territorio, il gruppo può avere spazio: lo dice la nota della riga.</li>
+      <li>Selezione di province (scheda Selezione di province): resto d'Italia: tutte le 107 province meno quelle scelte; per tessile, abbigliamento e pelle e calzature le province dei quattro territori della moda (Veneto Ovest e Trentino Alto Adige; Veneto Est e Friuli Venezia Giulia; Emilia Romagna e Marche; Basilicata, Puglia e Molise) meno quelle scelte. Quote, variazioni, spazio e liste sono ricalcolati sul totale della selezione: lo spazio di più province non è la somma degli spazi di ciascuna. Anni 2023-2025, dati definitivi. Fonte: Istat Coeweb, export delle province, scarico del 3/12/2026; metallurgia senza oro, mobili e altre manifatture senza gioielli. Domanda dei Paesi come nella scheda Paesi e domanda; liste e soglia, come nel resto della pagina, sui 31 Paesi.</li>
       <li>Date delle fonti, prossimi aggiornamenti e registro dei cambi: scheda "Fonti e aggiornamenti".</li>
       <li>A cura di Jacopo Naidi.</li>
     </ul>
   </details>
 </div>
-<script src="js/d3.v7.min.js?v=13"></script>
-<script src="js/lx-dash.js?v=13"></script>
-<script src="js/lx-base.js?v=13"></script>
-<script src="js/lx-dr.js?v=13"></script>
-<script src="js/lx-altro.js?v=13"></script>
-<script src="js/lx-ma.js?v=13"></script>
-<script src="js/lx-fonti.js?v=13"></script>
-<script src="js/lx-gruppi.js?v=13"></script>
-<script src="js/lx-grafici.js?v=13"></script>
+<script src="js/d3.v7.min.js?v=14"></script>
+<script src="js/lx-dash.js?v=14"></script>
+<script src="js/lx-base.js?v=14"></script>
+<script src="js/lx-dr.js?v=14"></script>
+<script src="js/lx-altro.js?v=14"></script>
+<script src="js/lx-ma.js?v=14"></script>
+<script src="js/lx-fonti.js?v=14"></script>
+<script src="js/lx-gruppi.js?v=14"></script>
+<script src="js/lx-grafici.js?v=14"></script>
+<script src="js/lx-sel.js?v=14"></script>
 </body>
 </html>
