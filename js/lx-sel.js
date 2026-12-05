@@ -3,6 +3,8 @@
 // colonna Confronto: le quattro DR della moda con numero e nome completo, in un elenco che si apre con un clic.
 // v03: i dati nazionali e di regione si preparano una volta sola, anche se la pagina li passa come oggetti nuovi a ogni giro di disegno
 // (prima ogni giro azzerava il calcolo e la scheda restava su "Calcolo della selezione..."); il calcolo parte al primo tra disegno dello schermo e 50 ms.
+// v04 (correzione del 4/12/2026): nomi di disegno propri della scheda (sel-graf-vuoto, sel-sopp-paese, sel-sopp-fil). I nomi sel-vuoto, sel-opp-paese e sel-opp-fil
+// sono della scheda della DR (lx-dr.js): registrati anche qui, prendevano il posto dei disegni della scheda della DR (menu Paese, grafico e filtri vuoti).
 // Motore di calcolo della selezione di province, v03 (JavaScript, per la pagina). Stesse regole di scripts/motore_selezione_v03.py:
 // v03 (3/12/2026 sera): nelle righe Paese per filiera anche var_quota_italia_punti (31 Paesi: ricalcolata come in 3.2; 25 Paesi nuovi: valore della pagina, S20);
 // nella lista Consolidare i campi mostra_valore e mostra_variazione (S14, S15), per la scheda Selezione di province (S26).
@@ -314,7 +316,7 @@
 
   // ---------- scelta delle province ----------
   const TUTTI = ['sel-regione', 'sel-province', 'sel-scorciatoia', 'sel-scelte', 'sel-nome', 'sel-pesi', 'sel-stato', 'sel-v',
-    'sel-liste-c', 'sel-liste-a', 'sel-liste-o', 'sel-sel-vuoto', 'sel-vuoto', 'sel-matrice', 'sel-opp-paese', 'sel-opp-fil', 'sel-tab-opp',
+    'sel-liste-c', 'sel-liste-a', 'sel-liste-o', 'sel-sel-vuoto', 'sel-graf-vuoto', 'sel-matrice', 'sel-sopp-paese', 'sel-sopp-fil', 'sel-tab-opp',
     'sel-anni-frase', 'sel-anni-tot', 'sel-anni-var', 'sel-tab-anni', 'sel-scala'];
   const ridisegna = (nomi) => (nomi || TUTTI).forEach((n) => dash.draw(n));
   function cambia() { S.paese = ''; S.fil = ''; S.vuoto = ''; ridisegna(); }
@@ -429,9 +431,9 @@
     if (!S.vuoto || !list.includes(S.vuoto)) S.vuoto = list[0] || '';
     sel.replaceChildren(...[...list].sort((a, b) => a.localeCompare(b, 'it')).map((p) => new Option(p, p)));
     sel.value = S.vuoto;
-    sel.onchange = () => { S.vuoto = sel.value; dash.draw('sel-vuoto'); };
+    sel.onchange = () => { S.vuoto = sel.value; dash.draw('sel-graf-vuoto'); };
   });
-  dash.draw('sel-vuoto', (el) => {
+  dash.draw('sel-graf-vuoto', (el) => {
     const R = risultato();
     el.replaceChildren();
     if (!R) { el.textContent = '-'; return; }
@@ -526,13 +528,13 @@
   document.querySelectorAll('#sel-chk-crescita').forEach((c) => c.addEventListener('change', () => { S.cresc = c.checked; dash.draw('sel-matrice'); }));
 
   // ---------- tutte le opportunità ----------
-  dash.draw('sel-opp-paese', (sel) => {
+  dash.draw('sel-sopp-paese', (sel) => {
     const rows = oppR();
     sel.replaceChildren(new Option('Tutti i Paesi', ''), ...totPer(rows, 'paese').sort((a, b) => a.localeCompare(b, 'it')).map((p) => new Option(p, p)));
     sel.value = S.paese;
     sel.onchange = () => { S.paese = sel.value; dash.draw('sel-tab-opp'); };
   });
-  dash.draw('sel-opp-fil', (sel) => {
+  dash.draw('sel-sopp-fil', (sel) => {
     const rows = oppR();
     sel.replaceChildren(new Option('Tutte le filiere', ''), ...totPer(rows, 'filiera').sort((a, b) => a.localeCompare(b, 'it')).map((p) => new Option(p, p)));
     sel.value = S.fil;

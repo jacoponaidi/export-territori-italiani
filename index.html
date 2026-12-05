@@ -619,7 +619,7 @@ body { padding: 24px 28px 48px; max-width: 1280px; margin: 0 auto; font-size: va
         <label>Paese <select class="dash-select" data-draw="sel-sel-vuoto" aria-label="Paese per il confronto della selezione"></select></label>
       </div>
       <p class="lx-note">Un Paese alla volta, media 2023-2025. Per ogni filiera, il pallino pieno è la parte dell'export della selezione che va nel Paese. Il pallino vuoto è lo stesso per il resto d'Italia. La distanza tra i due, per l'export della selezione nella filiera e per il peso delle PMI, dà l'export mancante. È il numero a destra, in milioni l'anno, lo stesso delle caselle della matrice qui sotto. Si vedono le prime 12 filiere per export mancante. Il pallino pieno manca se l'export della selezione nel Paese è sotto 1 milione. Il totale per filiera su tutti i Paesi è nella tabella "Le filiere della selezione", più in basso.</p>
-      <div class="lx-chart small" data-draw="sel-vuoto"></div>
+      <div class="lx-chart small" data-draw="sel-graf-vuoto"></div>
     </section>
 
     <section class="lx-card" id="sel-matrice">
@@ -635,8 +635,8 @@ body { padding: 24px 28px 48px; max-width: 1280px; margin: 0 auto; font-size: va
     <section class="lx-card" id="sel-opportunita">
       <h2>Tutte le opportunità della selezione</h2>
       <div class="lx-controls">
-        <label>Paese <select class="dash-select" data-draw="sel-opp-paese" aria-label="Paese"></select></label>
-        <label>Filiera <select class="dash-select" data-draw="sel-opp-fil" aria-label="Filiera"></select></label>
+        <label>Paese <select class="dash-select" data-draw="sel-sopp-paese" aria-label="Paese"></select></label>
+        <label>Filiera <select class="dash-select" data-draw="sel-sopp-fil" aria-label="Filiera"></select></label>
         <label><input type="checkbox" id="sel-chk-soglia"> Solo Paesi sopra soglia</label>
       </div>
       <p class="lx-note">Le prime 60 coppie filiera-Paese, ordinate per export mancante. Quota nella selezione: parte dell'export della selezione nella filiera che va nel Paese (non il peso della filiera sulla selezione). Quota resto d'Italia: lo stesso per il resto d'Italia. Vuoto: differenza tra le due quote, in punti. Quota Italia: peso dell'Italia sull'import del Paese nella filiera. Export della selezione e del resto d'Italia, var.: come è cambiato il loro export verso il Paese nella filiera (fonte Istat). Le righe escluse dal calcolo dicono perché, con un solo motivo. Se i motivi sono più di uno, vale quest'ordine:</p>
@@ -1178,15 +1178,15 @@ body { padding: 24px 28px 48px; max-width: 1280px; margin: 0 auto; font-size: va
     </ul>
   </details>
 </div>
-<script src="js/d3.v7.min.js?v=14"></script>
-<script src="js/lx-dash.js?v=14"></script>
-<script src="js/lx-base.js?v=14"></script>
-<script src="js/lx-dr.js?v=14"></script>
-<script src="js/lx-altro.js?v=14"></script>
-<script src="js/lx-ma.js?v=14"></script>
-<script src="js/lx-fonti.js?v=14"></script>
-<script src="js/lx-gruppi.js?v=14"></script>
-<script src="js/lx-grafici.js?v=14"></script>
-<script src="js/lx-sel.js?v=14"></script>
+<script src="js/d3.v7.min.js?v=15"></script>
+<script src="js/lx-dash.js?v=15"></script>
+<script src="js/lx-base.js?v=15"></script>
+<script src="js/lx-dr.js?v=15"></script>
+<script src="js/lx-altro.js?v=15"></script>
+<script src="js/lx-ma.js?v=15"></script>
+<script src="js/lx-fonti.js?v=15"></script>
+<script src="js/lx-gruppi.js?v=15"></script>
+<script src="js/lx-grafici.js?v=15"></script>
+<script src="js/lx-sel.js?v=15"></script>
 </body>
 </html>
