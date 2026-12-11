@@ -1,4 +1,4 @@
-window.LX = window.LX || { dr: '1', oppPaese: '', oppFil: '', soglia: false, vuoto: '', paese: 'US', filiera: 'CK28' };
+window.LX = window.LX || { dr: 'PLV', oppPaese: '', oppFil: '', soglia: false, vuoto: '', paese: 'US', filiera: 'CK28' };
 (function () {
   const it = d3.formatLocale({ decimal: ',', thousands: '.', grouping: [3], currency: ['€', ''], minus: '-' });
   const i0 = it.format(',.0f'), i1 = it.format(',.1f'), i2 = it.format(',.2f');
@@ -72,6 +72,12 @@ window.LX = window.LX || { dr: '1', oppPaese: '', oppFil: '', soglia: false, vuo
       LX._opp = s.data.filter((r) => String(r.dr) === LX.dr);
     }
     return LX._opp;
+  };
+  // ordine dei territori: quello del menu (nuove DR, C2 dell'11/12/2026)
+  LX.drOrd = function (dr) {
+    const o = [...document.querySelectorAll('#sel-dr option')].map((x) => x.value);
+    const i = o.indexOf(String(dr));
+    return i < 0 ? 99 : i;
   };
   // nome del territorio dal numero interno (solo il nome, senza sigla e senza numero)
   LX.drNome = function (dr) {

@@ -1,3 +1,5 @@
+// lx-sel.js, versione 6 (11/12/2026): nome interno delle DR composto come "DR Imprese " + dr_breve; il file nazionale non ha piu' la voce dr (nessun nome interno nella copia pubblica).
+// lx-sel.js, versione 5 (nuove DR, 11/12/2026): motore e scheda con l'assetto delle 8 DR dal file nazionale (dr_ordine, moda_regioni, soglia_spazio_quota, reg_moda_righe), come motore_nuove_dr_v06.py; senza quell'assetto fa come la versione 4.
 // lx-sel.js, versione 3 (proposta del 4/12/2026): scheda "Selezione di province". Prima il motore di calcolo (motore_selezione_v03.js, invariato), poi la scheda.
 // v02: riga "vuota" tolta prima di ridisegnare una tabella (errore della lista Aprire vuota); calcolo fuori dai disegni, dopo il messaggio di caricamento o di calcolo;
 // colonna Confronto: le quattro DR della moda con numero e nome completo, in un elenco che si apre con un clic.
@@ -40,7 +42,8 @@
     var N = dati.naz, P = N.parametri, FIL = N.filiere, i, k;
     var drT = {}, regT = {};
     aree.forEach(function (a) { drT[N.aree[a].dr] = 1; regT[N.aree[a].regione] = 1; });
-    var drToccate = Object.keys(drT).map(Number).sort(function (a, b) { return a - b; });
+    var ORDDR = N.dr_ordine || null;
+    var drToccate = ORDDR ? ORDDR.filter(function (d) { return drT[d]; }) : Object.keys(drT).map(Number).sort(function (a, b) { return a - b; });
     var S = {}, SDR = {}, isF = {}; FIL.forEach(function (c) { isF[c] = 1; });
     dati.righeAree(aree).forEach(function (r) {
       var key = r[1] + '|' + r[2], s = S[key] || (S[key] = [0, 0, 0]);
@@ -49,20 +52,28 @@
     });
     function sv(c, p, j) { var s = S[c + '|' + p]; return s ? s[j] : 0; }
     function smed(c, p) { var s = S[c + '|' + p]; return s ? (s[0] + s[1] + s[2]) / 3 : 0; }
-    var PAESI = N.paesi_analizzati, MODA = {}, ALLDR = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+    var PAESI = N.paesi_analizzati, MODA = {}, ALLDR = ORDDR ? ORDDR.slice() : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
     P.moda.forEach(function (c) { MODA[c] = 1; });
+    var NUOVO = 'moda_regioni' in P, MREG = NUOVO ? P.moda_regioni : [], SREG = {};   // nuove DR: moda confrontata con le regioni del gruppo (G19), meno le province scelte (S10)
+    if (NUOVO) {
+      if (!dati.RM) { dati.RM = {}; N.reg_moda_righe.forEach(function (r) { dati.RM[r[0] + '|' + r[1] + '|' + r[2]] = [r[3], r[4], r[5]]; }); }
+      dati.righeAree(aree).forEach(function (r) { var rg = N.aree[r[0]].regione; if (MODA[r[1]] && MREG.indexOf(rg) >= 0) { var k = rg + '|' + r[1] + '|' + r[2], t = SREG[k] || (SREG[k] = [0, 0, 0]); t[0] += r[3]; t[1] += r[4]; t[2] += r[5]; } });
+    }
+    function rmv(rg, c, p) { return dati.RM[rg + '|' + c + '|' + p] || [0, 0, 0]; }
+    function srg(rg, c, p) { return SREG[rg + '|' + c + '|' + p] || [0, 0, 0]; }
     function base(c) { return MODA[c] ? P.dr_moda : ALLDR; }
     function sdr(d, c, p) { return SDR[d + '|' + c + '|' + p] || [0, 0, 0]; }
-    function resto(c, p, j) { var t = 0; base(c).forEach(function (d) { t += dati.dr(d, c, p)[j] - sdr(d, c, p)[j]; }); return t; }
+    function resto(c, p, j) { var t = 0; if (NUOVO && MODA[c]) { MREG.forEach(function (rg) { t += rmv(rg, c, p)[j] - srg(rg, c, p)[j]; }); return t; } base(c).forEach(function (d) { t += dati.dr(d, c, p)[j] - sdr(d, c, p)[j]; }); return t; }
     function rmed(c, p) { return (resto(c, p, 0) + resto(c, p, 1) + resto(c, p, 2)) / 3; }
     function partiMax(c, p) {   // S10: DR intere fuori dalla selezione e pezzi delle DR toccate; solo per il calcolo
       var mx = null;
+      if (NUOVO && MODA[c]) { MREG.forEach(function (rg) { var v = rmv(rg, c, p), s = srg(rg, c, p), x = (v[0] + v[1] + v[2] - s[0] - s[1] - s[2]) / 3; if (x !== 0 && (mx === null || x > mx)) mx = x; }); return mx === null ? 0 : mx; }
       base(c).forEach(function (d) { var v = dati.dr(d, c, p), s = sdr(d, c, p), x = (v[0] + v[1] + v[2] - s[0] - s[1] - s[2]) / 3; if (x !== 0 && (mx === null || x > mx)) mx = x; });
       return mx === null ? 0 : mx;
     }
     var PER = FIL.filter(function (c) { return smed(c, 'WORLD') >= P.perimetro_min_eur; });
     var PERIM = 0; PER.forEach(function (c) { PERIM += smed(c, 'WORLD'); });
-    var SOGLIA = PERIM * P.soglia_quota;
+    var SOGLIA = NUOVO ? null : PERIM * P.soglia_quota;   // nuove DR: 3% dello spazio totale (N4), piu' sotto
     var peso = {}; FIL.forEach(function (c) { peso[c] = (c in P.pmi) ? P.pmi[c] / P.peso_pmi_base : 1; });
     var RISK = {}, ORO = {}; P.rischio70.forEach(function (p) { RISK[p] = 1; }); P.paesi_oro.forEach(function (p) { ORO[p] = 1; });
     var X = {}, CONC = {}, M = {}, MP = {}, EXPP = {};
@@ -75,13 +86,14 @@
         var qd = ed / wd, qr = wr ? er / wr : 0, mx = partiMax(c, p), mot = '';
         if (CONC[c]) mot = 'filiera concentrata';
         else if (c === 'CH24' && ORO[p]) mot = 'metallurgia verso Paese oro';
-        else if (er > 0 && mx > P.trainata * er) mot = 'media trainata da una DR';
+        else if (er > 0 && mx > P.trainata * er) mot = NUOVO ? (MODA[c] ? 'spazio non misurato: confronto trainato da una regione' : 'spazio non misurato: confronto trainato da una DR') : 'media trainata da una DR';   // G20
         else if (RISK[p]) mot = 'rischio SACE >70';
         var m = mot ? 0 : Math.max(0, qr - qd) * wd * peso[c];
-        X[c + '|' + p] = { c: c, p: p, ed: ed, wd: wd, qd: qd, qr: qr, mot: mot, er: er }; M[c + '|' + p] = m;
+        X[c + '|' + p] = { c: c, p: p, ed: ed, wd: wd, qd: qd, qr: qr, mot: mot, er: er, msz: Math.max(0, qr - qd) * wd * peso[c] }; M[c + '|' + p] = m;
         MP[p] = (MP[p] || 0) + m; EXPP[p] = (EXPP[p] || 0) + ed;
       });
     });
+    if (NUOVO) { SOGLIA = 0; Object.keys(MP).forEach(function (p) { SOGLIA += MP[p]; }); SOGLIA *= P.soglia_spazio_quota; }   // N4: 3% dello spazio totale, tutti i Paesi analizzati (D38)
     var SOPRA = {}; Object.keys(MP).forEach(function (p) { if (MP[p] >= SOGLIA) SOPRA[p] = 1; });
     var ORD = Object.keys(EXPP).sort(function (a, b) { return EXPP[b] - EXPP[a] || (a < b ? 1 : -1); });
     var TOP = {}; ORD.slice(0, 10).forEach(function (p) { TOP[p] = 1; });
@@ -122,6 +134,9 @@
         mancante_crescita_mln: rc(cl.crescita / 1e6), mancante_stabile_mln: rc(cl.stabile / 1e6), mancante_calo_mln: rc(cl.calo / 1e6), mancante_senza_dato_mln: rc(cl.senza_dato / 1e6),
         quota_mancante_crescita_pct: rc(totm / 1e6) ? rc(cl.crescita / totm * 100) : null,
         mostra_variazione: e23 >= P.soglia_cella_eur && e25 >= P.soglia_cella_eur };
+    });
+    if (NUOVO) out.filiere.forEach(function (f) {   // G21: Paesi con spazio non misurato e almeno 1 milione senza l'esclusione, senza i Paesi a rischio SACE sopra 70
+      var n = 0; PAESI.forEach(function (p) { var x = X[f.cpa + '|' + p]; if (x && x.mot.indexOf('spazio non misurato') === 0 && !RISK[p] && x.msz >= P.elenco_mancante_eur) n++; }); f.righe_non_misurate = n;
     });
     out.filiere_anni = PER.map(function (c) {
       var o = { cpa: c }; N.anni.forEach(function (y, j) { o['export_' + y + '_mln'] = rc(sv(c, 'WORLD', j) / 1e6, 3); o['resto_' + y + '_mln'] = rc(resto(c, 'WORLD', j) / 1e6, 3); }); return o;
@@ -225,10 +240,10 @@
     }
     return 'ok';
   }
-  const nomeDR = (d) => (EST ? NAZ.dr[d] : 'DR ' + d + ' - ' + NAZ.dr[d]);   // G12
+  const nomeDR = (d) => (NAZ.dr_ordine ? (EST ? NAZ.dr_pubblico[d] : 'DR Imprese ' + NAZ.dr_breve[d]) : (EST ? NAZ.dr[d] : 'DR ' + d + ' - ' + NAZ.dr[d]));   // G12: nuove DR con il nome completo, copia pubblica con il nome del territorio
   const nomeP = (p) => NAZ.nomi_paesi[p] || p;
   const nomeF = (c) => NAZ.nomi_filiere[c] || c;
-  const motivo = (m) => (EST ? String(m || '').replace('media trainata da una DR', 'media trainata da un territorio') : (m || ''));   // S25
+  const motivo = (m) => (EST ? String(m || '').replace('media trainata da una DR', 'media trainata da un territorio').replace('confronto trainato da una DR', 'confronto trainato da un territorio') : (m || ''));   // S25
   const areeDR = (d) => Object.keys(NAZ.aree).filter((a) => NAZ.aree[a].dr === d);
 
   // export dell'Italia (somma delle 12 DR) per filiera e anno, sul mondo: serve al resto d'Italia dei tre numeri in testa alle filiere
@@ -283,7 +298,7 @@
       lettura_dr: r.lettura, mercato_tendenza: r.mercato_tendenza, mostra_valore: r.mostra_valore, mostra_resto: r.mostra_resto, mostra_variazione: r.mostra_variazione,
     }));
     const liste = o.liste.map((r) => Object.assign({}, r, { chiave: r.lista + '|' + r.paese_cod, paese: nomeP(r.paese_cod), otto: otto(r.paese_cod) === 'sì' }));
-    const moda = (EST ? 'territori della moda di PMI (' : 'DR della moda di PMI (') + P.dr_moda.map((d) => (EST ? NAZ.dr[d] : nomeDR(d))).join('; ') + ')';
+    const moda = P.moda_regioni ? 'regioni della moda di PMI (' + P.moda_regioni.join(', ') + '), senza le province scelte' : (EST ? 'territori della moda di PMI (' : 'DR della moda di PMI (') + P.dr_moda.map((d) => (EST ? NAZ.dr[d] : nomeDR(d))).join('; ') + ')';
     // export della selezione sul mondo per filiera e anno, valori esatti in euro
     const SEL = {};
     DATI.righeAree(aree).forEach((r) => { if (r[2] !== 'WORLD') return; const s = SEL[r[1]] || (SEL[r[1]] = [0, 0, 0]); s[0] += r[3]; s[1] += r[4]; s[2] += r[5]; });
@@ -343,11 +358,15 @@
   });
   dash.draw('sel-scorciatoia', (sel) => {
     if (!naz()) { sel.replaceChildren(new Option('-', '')); return; }
-    const dd = Object.keys(NAZ.dr).map(Number).sort((a, b) => a - b);
-    sel.replaceChildren(new Option(EST ? 'Scegli un territorio' : 'Scegli una DR', ''), ...dd.map((d) => new Option(nomeDR(d), String(d))));
+    const dd = NAZ.dr_ordine ? NAZ.dr_ordine.slice() : Object.keys(NAZ.dr).map(Number).sort((a, b) => a - b);
+    const voci = dd.map((d) => new Option(nomeDR(d), String(d)));
+    if (NAZ.dr_ordine && NAZ.dr_macro && !EST) {   // G18: due gruppi per macro regione, nell'ordine dell'ordine di servizio
+      const gr = []; dd.forEach((d, i) => { const m = NAZ.dr_macro[d]; let g = gr.find((x) => x.label === m); if (!g) { g = document.createElement('optgroup'); g.label = m; gr.push(g); } g.append(voci[i]); });
+      sel.replaceChildren(new Option('Scegli una DR', ''), ...gr);
+    } else sel.replaceChildren(new Option(EST ? 'Scegli un territorio' : 'Scegli una DR', ''), ...voci);
     sel.value = '';
     sel.onchange = () => {
-      const d = +sel.value; if (!d) return;
+      const d = NAZ.dr_ordine ? sel.value : +sel.value; if (!d) return;
       const aa = areeDR(d); S.scelte = new Set(aa);
       S.regione = NAZ.aree[aa[0]].regione; cambia();
     };

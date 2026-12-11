@@ -38,6 +38,15 @@
     const v = document.createElement('span'); v.className = 'v'; v.textContent = testo;
     box.append(t, v); td.append(box);
   };
+  // nuove territorio (C2): conteggio delle righe non misurate (G21) e barra tratteggiata dello spazio non misurato (D42)
+  LX.gNm = (n) => (!N(n) ? '' : N(n) === 1 ? 'In 1 Paese lo spazio non è misurato.' : 'In ' + N(n) + ' Paesi lo spazio non è misurato.');
+  LX.gBarNm = function (td) {
+    const box = document.createElement('div'); box.className = 'lx-bar';
+    const t = document.createElement('div'); t.className = 't';
+    const b = document.createElement('span'); b.className = 'lx-tratt'; b.style.width = '35%'; t.append(b);
+    const v = document.createElement('span'); v.className = 'v lx-nm'; v.textContent = 'n.m.';
+    box.append(t, v); td.append(box);
+  };
   // cella con barra divergente: calo a sinistra in rosso, crescita a destra in verde
   LX.gDiv = function (td, v, max, testo) {
     const box = document.createElement('div'); box.className = 'lx-bar';
@@ -134,6 +143,7 @@
       { n: 1, text: (y) => y.vrS },
       { n: 1, text: (y) => y.g, cls: (y) => (y.g === 'meglio' ? 'good' : y.g === 'peggio' ? 'bad' : '') },
       { cell: (td, y) => LX.gBar(td, (N(y.r.mancante_tutti_paesi_mln) || 0) / ss * 100, COL.scuro, f.int(N(y.r.mancante_tutti_paesi_mln) || 0)) },
+      { text: (y) => LX.gNm(y.r.righe_non_misurate), cls: () => 'lx-cnt' },
       { n: 1, text: (y) => LX.fmt(y.r.peso_su_perimetro_pct, 'dec') },
       { n: 1, text: (y) => LX.fmt(y.r.quota_pmi_settore_pct, 'int') || '-' },
       { n: 1, text: (y) => LX.fmt(y.r.mancante_paesi_sopra_soglia_mln, 'int') },
@@ -226,9 +236,9 @@
     const r2 = "L'Italia: vende " + f.int(itm) + " milioni l'anno, " + LX.il(f.dec(itm / im * 100) + '%') + ' del mercato (' + f.dec(it23 / i23 * 100) + '% nel 2023, ' + f.dec(it25 / i25 * 100) + '% nel 2025). Primi tre Paesi per vendite: ' +
       top.map((r, i) => r.paese + ' (' + f.int(N(r.import_da_italia_mln)) + (i === 0 ? ' milioni)' : ')')).join(', ') + '.';
     const r3 = tot > 0
-      ? 'Lo spazio: ' + 'i 12 territori hanno ' + f.int(tot) + " milioni l'anno di export mancante. " + f.int(S(fr, 'mancante_crescita_mln')) + ' milioni sono in mercati in crescita, ' +
+      ? 'Lo spazio: ' + 'gli 8 territori hanno ' + f.int(tot) + " milioni l'anno di export mancante. " + f.int(S(fr, 'mancante_crescita_mln')) + ' milioni sono in mercati in crescita, ' +
         f.int(S(fr, 'mancante_stabile_mln')) + ' stabili, ' + f.int(S(fr, 'mancante_calo_mln')) + ' in calo, ' + f.int(S(fr, 'mancante_senza_dato_mln')) + ' senza dato.'
-      : 'Lo spazio: ' + 'i 12 territori non hanno' + ' export mancante in questa filiera.';
+      : 'Lo spazio: ' + 'gli 8 territori non hanno' + ' export mancante in questa filiera.';
     const r4 = tsp.length ? 'Spazio più grande: ' + tsp.map((r, i) => r.paese + ' (' + f.int(N(r.mancante_12dr_mln)) + (i === 0 ? ' milioni, mercato ' : ', ') + gr(r) + ')').join(', ') + '.' : '';
     LX.gRighe(el, [r1, r2, r3, r4]);
   });
@@ -304,7 +314,7 @@
     const s = dash.data('opportunita');
     if (s.status !== 'ok') return null;
     const out = new Map();
-    s.data.forEach((r) => { if (String(r.dr) === LX.dr && r.paese_cod === LX.paese) out.set(r.cpa, N(r.export_mancante_mln)); });
+    s.data.forEach((r) => { if (String(r.dr) === LX.dr && r.paese_cod === LX.paese) out.set(r.cpa, LX.nm && LX.nm(r) ? 'nm' : N(r.export_mancante_mln)); });
     return out;
   };
   const paeScale = (rows, sp) => {
@@ -327,7 +337,7 @@
       { n: 1, text: (r) => LX.fmt(r.crescita_import_pct, 'pctd'), cls: (r) => LX.sc(r.crescita_import_pct) },
       { n: 1, cell: (td, r) => LX.gQuota(td, r.quota_italia_pct, media) },
       { n: 1, text: (r) => LX.fmt(r.var_quota_italia_punti, 'pt'), cls: (r) => LX.sc(r.var_quota_italia_punti) },
-      { cell: (td, r) => { const v = spv(r); if (v === null) { td.className = 'n'; td.textContent = '-'; } else LX.gBar(td, v / scale['pae-sp'].v * 100, COL.scuro, m(v)); } },
+      { cell: (td, r) => { const v = spv(r); if (v === null && (paeSpazio() || new Map()).get(r.cpa) === 'nm') LX.gBarNm(td); else if (v === null) { td.className = 'n'; td.textContent = '-'; } else LX.gBar(td, v / scale['pae-sp'].v * 100, COL.scuro, m(v)); } },
     ], null, 'Nessun dato di domanda per questo Paese.');
   });
   dash.draw('pae-media', (el) => { const rows = paeRows(); const v = rows && rows.length ? filMedia(rows) : null; el.textContent = v === null ? '-' : f.dec(v) + '%'; });

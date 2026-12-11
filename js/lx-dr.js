@@ -1,3 +1,5 @@
+// nuove territorio (C2, 11/12/2026): spazio non misurato (G20, D42)
+LX.nm = (r) => !!r && String(r.escluso_perche || '').indexOf('spazio non misurato') === 0;
 LX.lista = function (tb, nome) {
   const s = dash.data('liste');
   if (s.status !== 'ok') { tb.replaceChildren(); return; }
@@ -60,7 +62,7 @@ dash.draw('tab-opp', (tb) => {
     { n: 1, text: (r) => f(r.quota_dr_pct, 'dec') },
     { n: 1, text: (r) => f(r.quota_resto_italia_pct, 'dec') },
     { n: 1, text: (r) => f(r.vuoto_punti, 'pt'), cls: (r) => (N(r.vuoto_punti) > 0 ? 'good' : '') },
-    { n: 1, text: (r) => f(r.export_mancante_mln, 'm') },
+    { n: 1, text: (r) => (LX.nm(r) ? 'n.m.' : f(r.export_mancante_mln, 'm')), cls: (r) => (LX.nm(r) ? 'lx-nm' : '') },
     { n: 1, text: (r) => f(r.import_paese_mln, 'int') },
     { n: 1, text: (r) => f(r.crescita_import_pct, 'pctd'), cls: (r) => LX.sc(r.crescita_import_pct) },
     { n: 1, text: (r) => f(r.quota_italia_pct, 'dec') },
@@ -161,6 +163,7 @@ dash.draw('matrice', (el) => {
   const paesi = byP.slice(0, 10);
   const fil = d3.rollups(rows, (v) => d3.sum(v, (r) => N(r.export_mancante_mln)), (r) => r.filiera).sort((a, b) => b[1] - a[1]).slice(0, 12).map((d) => d[0]);
   const cell = new Map(rows.map((r) => [r.filiera + '|' + r.paese, r]));
+  const tutti = new Map((LX.oppDR() || []).map((r) => [r.filiera + '|' + r.paese, r]));   // anche le righe non misurate, per il segno n.m.
   const max = d3.max(fil, (fl) => d3.max(paesi, ([p]) => N((cell.get(fl + '|' + p) || {}).export_mancante_mln) || 0)) || 1;
   const box = document.createElement('div'); box.className = 'lx-mx'; el.appendChild(box);
   const t = d3.select(box).append('table');
@@ -175,9 +178,10 @@ dash.draw('matrice', (el) => {
     paesi.forEach(([p]) => {
       const r = cell.get(fl + '|' + p), v = r ? N(r.export_mancante_mln) : 0;
       const pc = Math.round(85 * Math.sqrt(v / max));
-      const td = tr.append('td').attr('class', 'c').text(v >= 1 ? f.int(v) : '')
+      const td = tr.append('td').attr('class', 'c').text(v >= 1 ? f.int(v) : (LX.nm(tutti.get(fl + '|' + p)) ? 'n.m.' : ''))
         .style('background', v >= 1 ? `color-mix(in srgb, ${dash.colors[0]} ${pc}%, transparent)` : null)
         .style('color', pc > 50 ? 'var(--color-bg)' : null);
+      if (v < 1 && LX.nm(tutti.get(fl + '|' + p))) td.classed('lx-nm', true);
       const q = r ? N(r.var_quota_italia_punti) : null;
       if (v >= 1 && r.lettura_dr === 'peggio') td.classed('peggio', true);
       else if (v >= 1 && q !== null && q < -0.2) td.classed('perde', true);
@@ -336,5 +340,28 @@ dash.draw('simili-paesi', (el) => {
       .on('pointerleave', () => tip.hide());
   });
 });
-document.querySelectorAll('#sel-dr').forEach((s) => s.addEventListener('change', () => ['dr-terr', 'dr-int', 'tab-simili', 'simili-paesi'].forEach((n) => dash.draw(n))));
+// nuove territorio (C2): riga della macro regione (dal gruppo del menu), riga della moda e rimando alla moda toscana (testi C1 v04, A1, A3, A4)
+dash.draw('dr-macro', (el) => {
+  const o = document.querySelector('#sel-dr option[value="' + LX.dr + '"]');
+  el.textContent = o && o.parentElement && o.parentElement.label ? o.parentElement.label : '-';
+});
+dash.draw('dr-moda-extra', (el) => {
+  el.textContent = LX.dr === 'ERMT' || LX.dr === 'NE' ? 'Per questo territorio il confronto è fatto quasi tutto da una sola regione: lo spazio della moda è in gran parte non misurato.' : '';
+});
+dash.draw('dr-moda-toscana', (el) => {
+  el.replaceChildren();
+  if (LX.dr !== 'ERMT') return;
+  const a = document.createElement('a'); a.href = '#sez-sel'; a.textContent = 'scegli tutta la Toscana';
+  a.addEventListener('click', (ev) => {
+    ev.preventDefault();
+    const tab = document.querySelector('.lx-tab[data-tab="sez-sel"]'); if (tab) tab.click();
+    setTimeout(() => {
+      const t = document.getElementById('sel-togli'); if (t) t.click();
+      const s = document.querySelector('[data-draw="sel-regione"]'); if (s) { s.value = 'Toscana'; s.dispatchEvent(new Event('change')); }
+      setTimeout(() => { const b = document.getElementById('sel-tutta'); if (b) b.click(); }, 0);
+    }, 0);
+  });
+  el.append('Moda toscana: per vederla da sola, nella scheda "Selezione di province" ', a, ' (Massa-Carrara, Lucca, Pistoia, Firenze, Prato, Livorno, Pisa, Arezzo, Siena, Grosseto). Lì il confronto comprende anche Emilia-Romagna e Marche, che dentro il territorio non possono fare da confronto, e lo spazio si misura in più righe.');
+});
+document.querySelectorAll('#sel-dr').forEach((s) => s.addEventListener('change', () => ['dr-terr', 'dr-int', 'tab-simili', 'simili-paesi', 'dr-macro', 'dr-moda-extra', 'dr-moda-toscana'].forEach((n) => dash.draw(n))));
 document.querySelectorAll('#chk-simili-tutti').forEach((c) => c.addEventListener('change', () => { LX.simTutti = c.checked; dash.draw('simili-paesi'); }));

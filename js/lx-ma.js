@@ -108,7 +108,7 @@ dash.draw('ma-sintesi', (el) => {
   add(LX.maNome(LX.maPaese) + LX.maVerbo(LX.maPaese, ' importa', ' importano') + ' '); num(LX.f.int(+r.import_mln)); add(' milioni di euro l\'anno di ' + r.filiera + ' (media 2023-25), ');
   num(LX.f.pctd(+r.crescita_import_pct)); const qi = LX.f.dec(+r.quota_italia_pct) + '%';
   add(' dal 2023 al 2025. L\'Italia pesa per ' + LX.maArt(qi)); num(qi); add(' (media 2023-25; ');
-  num(LX.f.pt(+r.var_quota_italia_punti)); add(' punti dal 2023 al 2025). I 12 territori ci vendono ');
+  num(LX.f.pt(+r.var_quota_italia_punti)); add(' punti dal 2023 al 2025). Gli 8 territori ci vendono ');
   num(LX.f.int(+r.export_12dr_mln)); add(' milioni l\'anno (media 2023-25). Il loro export mancante è di ');
   num(LX.f.int(+r.mancante_12dr_mln)); add(' milioni l\'anno (media 2023-25).');
   const dr = String(r.dr_elenco || '').split('-').filter(Boolean);
