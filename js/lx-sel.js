@@ -523,10 +523,10 @@
       tr.append('td').text(fl);
       paesi.forEach(([p]) => {
         const r = cell.get(fl + '|' + p), v = r ? N(r.export_mancante_mln) : 0;
-        const pc = Math.round(85 * Math.sqrt(v / max));
+        const pc = Math.round(75 * Math.sqrt(v / max));   // migliorie d'uso 14: casella al massimo al 75%, testo scuro sempre leggibile (contrasto almeno 4,6)
         const td = tr.append('td').attr('class', 'c').text(v >= 1 ? f.int(v) : '')
           .style('background', v >= 1 ? `color-mix(in srgb, ${dash.colors[0]} ${pc}%, transparent)` : null)
-          .style('color', pc > 50 ? 'var(--color-bg)' : null);
+          .style('color', null);
         const q = r ? N(r.var_quota_italia_punti) : null;
         if (v >= 1 && r.lettura_dr === 'peggio') td.classed('peggio', true);
         else if (v >= 1 && q !== null && q < -0.2) td.classed('perde', true);

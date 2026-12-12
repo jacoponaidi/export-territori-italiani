@@ -64,7 +64,7 @@ dash.onData(() => LX.maBox());
 dash.draw('ma-sel-fil', (sel) => {
   const s = dash.data('ma_codici');
   if (s.status !== 'ok') return;
-  sel.replaceChildren(...s.data.slice().sort((a, b) => a.filiera.localeCompare(b.filiera, 'it')).map((r) => new Option(r.filiera.charAt(0).toUpperCase() + r.filiera.slice(1), r.filiera_cpa)));
+  sel.replaceChildren(...s.data.slice().sort((a, b) => a.filiera.localeCompare(b.filiera, 'it')).map((r) => new Option(r.filiera, r.filiera_cpa)));
   sel.value = LX.maFil;
   sel.onchange = () => { LX.maFil = sel.value; LX.maFam = '0'; LX.maRidisegna(); };
 });

@@ -36,7 +36,7 @@ LX.grpSel = LX.grpSel || '';
       if (decodeURIComponent(tr.getAttribute('data-key')) === LX.grpCoppia) tr.setAttribute('aria-selected', 'true');
       else tr.removeAttribute('aria-selected');
     });
-    ['grp-titolo', 'tab-grp', 'grp-altri'].forEach((n) => dash.draw(n));
+    ['grp-titolo', 'grp-vai', 'tab-grp', 'grp-altri'].forEach((n) => dash.draw(n));
   };
 })();
 

@@ -177,10 +177,10 @@ dash.draw('matrice', (el) => {
     tr.append('td').text(fl);
     paesi.forEach(([p]) => {
       const r = cell.get(fl + '|' + p), v = r ? N(r.export_mancante_mln) : 0;
-      const pc = Math.round(85 * Math.sqrt(v / max));
+      const pc = Math.round(75 * Math.sqrt(v / max));   // migliorie d'uso 14: casella al massimo al 75%, testo scuro sempre leggibile (contrasto almeno 4,6)
       const td = tr.append('td').attr('class', 'c').text(v >= 1 ? f.int(v) : (LX.nm(tutti.get(fl + '|' + p)) ? 'n.m.' : ''))
         .style('background', v >= 1 ? `color-mix(in srgb, ${dash.colors[0]} ${pc}%, transparent)` : null)
-        .style('color', pc > 50 ? 'var(--color-bg)' : null);
+        .style('color', null);
       if (v < 1 && LX.nm(tutti.get(fl + '|' + p))) td.classed('lx-nm', true);
       const q = r ? N(r.var_quota_italia_punti) : null;
       if (v >= 1 && r.lettura_dr === 'peggio') td.classed('peggio', true);
@@ -189,7 +189,12 @@ dash.draw('matrice', (el) => {
       if (v >= 1 && g) {
         td.append('span').attr('class', 'fr ' + (g === 'crescita' ? 'su' : g === 'calo' ? 'giu' : 'piatto')).text(g === 'crescita' ? '▲' : g === 'calo' ? '▼' : '●');
       }
-      if (r) td.on('pointerenter pointermove', (ev) => tip.show(ev, `${fl}, ${p}: export mancante ${f.m(v)} mln l'anno (media 2023-25). Il territorio manda lì ${LX.il(f.dec(N(r.quota_dr_pct)) + '%')} del suo export della filiera, il resto d'Italia ${LX.il(f.dec(N(r.quota_resto_italia_pct)) + '%')} (media 2023-25).` + (N(r.crescita_import_pct) !== null ? ` Import del Paese ${f.int(N(r.import_paese_mln))} mln l'anno (media 2023-25), ${f.pctd(N(r.crescita_import_pct))} dal 2023 al 2025. Quota dell'Italia ${f.dec(N(r.quota_italia_pct))}% (media 2023-25), ${f.pt(N(r.var_quota_italia_punti))} punti dal 2023 al 2025.` : ' Domanda del Paese non disponibile.') + LX.letturaDR(r))).on('pointerleave', () => tip.hide());
+      if (r && v >= 1 && LX.maEsiste && LX.maEsiste(r.cpa, r.paese_cod)) {
+        td.classed('vai', true).attr('tabindex', 0).attr('role', 'button').attr('aria-label', `${fl}, ${p}: ${f.int(v)} milioni. Apri Mercato e accesso`)
+          .on('click', () => LX.apriMA(r.cpa, r.paese_cod))
+          .on('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); LX.apriMA(r.cpa, r.paese_cod); } });
+      }
+      if (r) td.on('pointerenter pointermove', (ev) => tip.show(ev, (td.classed('vai') ? 'Clic: apre Mercato e accesso. ' : '') + `${fl}, ${p}: export mancante ${f.m(v)} mln l'anno (media 2023-25). Il territorio manda lì ${LX.il(f.dec(N(r.quota_dr_pct)) + '%')} del suo export della filiera, il resto d'Italia ${LX.il(f.dec(N(r.quota_resto_italia_pct)) + '%')} (media 2023-25).` + (N(r.crescita_import_pct) !== null ? ` Import del Paese ${f.int(N(r.import_paese_mln))} mln l'anno (media 2023-25), ${f.pctd(N(r.crescita_import_pct))} dal 2023 al 2025. Quota dell'Italia ${f.dec(N(r.quota_italia_pct))}% (media 2023-25), ${f.pt(N(r.var_quota_italia_punti))} punti dal 2023 al 2025.` : ' Domanda del Paese non disponibile.') + LX.letturaDR(r))).on('pointerleave', () => tip.hide());
     });
   });
   const tr = tb.append('tr').attr('class', 'tot');
