@@ -269,10 +269,18 @@ dash.draw('territorio', (el) => {
 document.querySelectorAll('#sel-dr').forEach((s) => s.addEventListener('change', () => dash.draw('territorio')));
 document.querySelectorAll('#chk-dist-tutti').forEach((c) => c.addEventListener('change', () => { LX.distTutti = c.checked; dash.draw('territorio'); }));
 
+// fonte dei distretti (sito_v28, 12/12/2026): tutti i Monitor del territorio, nell'ordine delle schede, nazionale per ultimo
 dash.draw('dist-fonte', (el) => {
   const s = dash.data('distretti');
-  const row = s.status === 'ok' ? s.data.find((r) => String(r.dr) === LX.dr) : null;
-  el.textContent = row ? row.fonte : '-';
+  if (s.status !== 'ok') { el.textContent = '-'; return; }
+  const N = LX.N;
+  const rows = s.data.filter((r) => String(r.dr) === LX.dr).slice().sort((a, b) => (N(b.export_mln) || 0) - (N(a.export_mln) || 0));
+  const reg = [], naz = [];
+  rows.forEach((r) => String(r.fonte || '').split(';').map((t) => t.trim()).filter(Boolean).forEach((t) => {
+    const l = /^Monitor nazionale/.test(t) ? naz : reg;
+    if (!l.includes(t)) l.push(t);
+  }));
+  el.textContent = reg.length || naz.length ? reg.concat(naz).join('; ') : '-';
 });
 document.querySelectorAll('#sel-dr').forEach((s) => s.addEventListener('change', () => dash.draw('dist-fonte')));
 
